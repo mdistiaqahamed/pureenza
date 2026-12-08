@@ -16,6 +16,7 @@ const allowedOrigins = [
   "https://pureenza-81408.web.app",
   "https://pureenza.com",
   "https://www.pureenza.com",
+  "https://pureenzaamader.vercel.app",
 ];
 
 app.use(
