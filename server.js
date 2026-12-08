@@ -14,6 +14,8 @@ const allowedOrigins = [
   "http://localhost:3000",
   "http://localhost:5174",
   "https://pureenza-81408.web.app",
+  "https://pureenza.com",
+  "https://www.pureenza.com",
 ];
 
 app.use(
