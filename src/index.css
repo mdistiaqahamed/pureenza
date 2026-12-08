@@ -1,0 +1,383 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ================================
+   3D & Luminous Keyframe Animations
+   ================================ */
+
+@keyframes navFloat3D {
+  0%, 100% {
+    transform: translateY(0px) translateZ(0px) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-4px) translateZ(16px) rotateY(2.5deg);
+  }
+}
+
+@keyframes logoFloatOnly {
+  0%, 100% {
+    transform: translateY(0px) translateZ(0px) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-5px) translateZ(20px) rotateY(-4deg);
+  }
+}
+
+@keyframes logoGoldenGlow {
+  0%, 100% {
+    filter:
+      drop-shadow(0 0 10px rgba(251, 191, 36, 0.65))
+      drop-shadow(0 0 22px rgba(16, 185, 129, 0.4));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 16px rgba(254, 240, 138, 0.95))
+      drop-shadow(0 0 32px rgba(52, 211, 153, 0.65));
+  }
+}
+
+@keyframes gentleLogoSwing {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) rotate(4deg) scale(1.03);
+  }
+}
+
+@keyframes softLogoPulse {
+  0%, 100% {
+    filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.22));
+  }
+  50% {
+    filter: drop-shadow(0 10px 22px rgba(245, 158, 11, 0.32));
+  }
+}
+
+@keyframes wheatGentleSwing {
+  0%, 100% {
+    transform: translateY(0px) rotate(-5deg) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) rotate(5deg) scale(1.04);
+  }
+}
+
+@keyframes float3DText {
+  0%, 100% {
+    transform: translateY(0px) translateZ(0px) rotateX(0deg);
+    text-shadow:
+      0 6px 18px rgba(16, 185, 129, 0.22),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    transform: translateY(-5px) translateZ(14px) rotateX(2deg);
+    text-shadow:
+      0 12px 26px rgba(52, 211, 153, 0.38),
+      0 0 16px rgba(251, 191, 36, 0.35);
+  }
+}
+
+@keyframes hero3DTiltFloat {
+  0%, 100% {
+    transform: translateY(0px) translateZ(18px) rotateX(4deg) rotateY(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) translateZ(34px) rotateX(-2deg) rotateY(2.5deg);
+  }
+}
+
+@keyframes hero3DSubFloat {
+  0%, 100% {
+    transform: translateY(0px) translateZ(10px) rotateX(2deg);
+  }
+  50% {
+    transform: translateY(-4px) translateZ(22px) rotateX(-1.5deg);
+  }
+}
+
+@keyframes borderLightSpin {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes buttonLightSweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  55%, 100% {
+    transform: translateX(260%) skewX(-24deg);
+  }
+}
+
+@keyframes cartCenterFloatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+/* ================================
+   Navbar & Brand 3D Utilities
+   ================================ */
+
+.nav-3d-stage {
+  perspective: 1100px;
+}
+
+.brand-3d-float {
+  transform-style: preserve-3d;
+  animation: navFloat3D 3.8s ease-in-out infinite;
+}
+
+.pure-logo-3d {
+  transform-style: preserve-3d;
+  animation: logoFloatOnly 3.6s ease-in-out infinite, logoGoldenGlow 2.8s ease-in-out infinite;
+}
+
+.logo-blended-swing {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  mix-blend-mode: multiply;
+  filter: contrast(1.1) saturate(1.15);
+  -webkit-mask-image: radial-gradient(
+    circle,
+    #000 60%,
+    rgba(0, 0, 0, 0.72) 74%,
+    transparent 92%
+  );
+  mask-image: radial-gradient(
+    circle,
+    #000 60%,
+    rgba(0, 0, 0, 0.72) 74%,
+    transparent 92%
+  );
+  animation: gentleLogoSwing 3.4s ease-in-out infinite, softLogoPulse 3.4s ease-in-out infinite;
+}
+
+.navbar-logo-blend {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  mix-blend-mode: screen;
+  animation: gentleLogoSwing 3.4s ease-in-out infinite;
+}
+
+.wheat-logo-swing {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  -webkit-mask-image: radial-gradient(
+    circle,
+    #000 52%,
+    rgba(0, 0, 0, 0.65) 68%,
+    transparent 86%
+  );
+  mask-image: radial-gradient(
+    circle,
+    #000 52%,
+    rgba(0, 0, 0, 0.65) 68%,
+    transparent 86%
+  );
+  filter: drop-shadow(0 8px 18px rgba(245, 158, 11, 0.35));
+  animation: wheatGentleSwing 3.4s ease-in-out infinite;
+}
+
+/* ================================
+   Hero, 3D Text & Button Lighting
+   ================================ */
+
+.hero-3d-stage {
+  perspective: 1300px;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-text {
+  transform-style: preserve-3d;
+  animation: float3DText 4.2s ease-in-out infinite;
+}
+
+.hero-3d-title {
+  transform-style: preserve-3d;
+  animation: hero3DTiltFloat 4.6s ease-in-out infinite;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25),
+    0 2px 0 rgba(15, 23, 42, 0.45),
+    0 4px 0 rgba(6, 78, 59, 0.55),
+    0 14px 28px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(251, 191, 36, 0.22);
+}
+
+.hero-3d-gold-word {
+  display: inline-block;
+  transform: translateZ(12px);
+  text-shadow:
+    0 2px 0 rgba(120, 53, 15, 0.75),
+    0 5px 0 rgba(69, 26, 3, 0.65),
+    0 12px 26px rgba(251, 191, 36, 0.45),
+    0 0 28px rgba(251, 191, 36, 0.35);
+}
+
+.hero-3d-subtitle {
+  transform-style: preserve-3d;
+  animation: hero3DSubFloat 5s ease-in-out infinite;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    0 8px 20px rgba(2, 6, 23, 0.5);
+}
+
+.lighting-3d-border {
+  position: relative;
+  background: linear-gradient(120deg, #10b981, #fbbf24, #34d399, #f59e0b, #10b981);
+  background-size: 300% 300%;
+  animation: borderLightSpin 3.5s ease infinite;
+  box-shadow:
+    0 12px 28px -6px rgba(245, 158, 11, 0.45),
+    0 0 22px rgba(16, 185, 129, 0.35);
+}
+
+.btn-shimmer-beam {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer-beam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: buttonLightSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ================================
+   Centered Cart Modal Animation
+   ================================ */
+
+.cart-center-modal {
+  animation: cartCenterFloatIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+
+/*-------------------------------*/
+
+/* =================================
+   PREMIUM BRAND FEATURE STRIP
+================================= */
+
+.brand-feature-strip {
+  background: rgba(255, 251, 243, 0.72);
+  border: 1px solid #eadcc5;
+  box-shadow: 0 5px 18px rgba(91, 65, 35, 0.035);
+}
+
+.brand-feature-strip > div {
+  border-color: #e5d4b9;
+}
+
+/* FIX ICON SIZE */
+
+.brand-feature-icon {
+  display: block !important;
+  width: 128px !important;
+  height: 86px !important;
+  min-width: 128px !important;
+  max-width: 128px !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  margin: 0 auto;
+  transition: transform 0.3s ease;
+}
+
+/* Subtle Hover */
+
+.brand-feature-strip > div:hover .brand-feature-icon {
+  transform: translateY(-5px) scale(1.06);
+}
+
+.brand-feature-strip > div {
+  transition: background 0.3s ease;
+}
+
+.brand-feature-strip > div:hover {
+  background: rgba(232, 216, 185, 0.16);
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 640px) {
+  .brand-feature-icon {
+    width: 105px !important;
+    height: 75px !important;
+    min-width: 105px !important;
+    max-width: 105px !important;
+  }
+
+  .brand-feature-strip > div {
+    min-height: 140px;
+    padding: 16px 8px;
+  }
+}
+
+
+
+/* Premium Brand Feature Illustrations */
+
+.brand-feature-strip {
+  background: rgba(255, 251, 243, 0.78);
+  border: 1px solid #eadcc5;
+  box-shadow: 0 5px 18px rgba(91, 65, 35, 0.035);
+}
+
+.brand-feature-strip > div {
+  border-color: #e5d4b9;
+}
+
+.brand-feature-icon {
+  display: block;
+  width: 140px !important;
+  height: 90px !important;
+  min-width: 140px;
+  flex-shrink: 0;
+  overflow: visible;
+  margin: 0 auto;
+  transition: transform 0.3s ease;
+}
+
+.brand-feature-strip > div:hover .brand-feature-icon {
+  transform: translateY(-4px);
+}
+
+@media (max-width: 640px) {
+  .brand-feature-icon {
+    width: 115px !important;
+    height: 78px !important;
+    min-width: 115px;
+  }
+}
+

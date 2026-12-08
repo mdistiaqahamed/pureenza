@@ -1,0 +1,1235 @@
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import { auth } from "./firebaseAdmin.js";
+
+dotenv.config();
+
+
+const app = express();
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+  "http://localhost:5174",
+  "https://pureenza-81408.web.app",
+];
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+
+
+app.use(express.json({ limit: "5mb" }));
+
+/* =========================================
+1. DATABASE CONNECTION
+========================================= */
+
+const connectDB = async () => {
+  try {
+    if (!process.env.MONGO_URI) {
+      throw new Error("MONGO_URI পাওয়া যায়নি। .env ফাইল পরীক্ষা করুন।");
+    }
+
+    await mongoose.connect(process.env.MONGO_URI);
+
+    console.log("MongoDB Connected successfully!");
+    console.log("DATABASE NAME:", mongoose.connection.name);
+    console.log("DATABASE HOST:", mongoose.connection.host);
+
+    const [orderCount, productCount, categoryCount] = await Promise.all([
+      Order.countDocuments(),
+      Product.countDocuments(),
+      Category.countDocuments(),
+    ]);
+
+    console.log("TOTAL ORDERS:", orderCount);
+    console.log("TOTAL PRODUCTS:", productCount);
+    console.log("TOTAL CATEGORIES:", categoryCount);
+  } catch (error) {
+    console.error("MongoDB Connection Error:", error.message);
+    process.exit(1);
+  }
+};
+
+/* =========================================
+2. DATABASE SCHEMAS
+========================================= */
+
+// PRODUCT SCHEMA
+const productSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    costPrice: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    stock: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    weight: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    image: {
+      type: String,
+      default: "",
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  { timestamps: true }
+);
+
+// CATEGORY SCHEMA
+const categorySchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+    },
+    description: {
+      type: String,
+      default: "",
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  { timestamps: true }
+);
+
+// ORDER SCHEMA
+const orderSchema = new mongoose.Schema({
+  customerName: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  phone: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  address: {
+    type: String,
+    required: true,
+  },
+  cartItems: {
+    type: Array,
+    required: true,
+  },
+  totalPrice: {
+    type: Number,
+    required: true,
+    min: 0,
+  },
+  status: {
+    type: String,
+    enum: [
+      "Pending",
+      "Confirmed",
+      "Processing",
+      "Shipped",
+      "Delivered",
+      "Cancelled",
+    ],
+    default: "Confirmed",
+  },
+  statusHistory: [
+    {
+      status: String,
+      note: String,
+      updatedAt: {
+        type: Date,
+        default: Date.now,
+      },
+    },
+  ],
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+// STOCK MOVEMENT SCHEMA
+const stockMovementSchema = new mongoose.Schema(
+  {
+    productId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
+    productName: {
+      type: String,
+      required: true,
+    },
+    type: {
+      type: String,
+      enum: ["IN", "OUT", "ADJUSTMENT"],
+      required: true,
+    },
+    quantity: {
+      type: Number,
+      required: true,
+    },
+    previousStock: {
+      type: Number,
+      required: true,
+    },
+    newStock: {
+      type: Number,
+      required: true,
+    },
+    note: {
+      type: String,
+      default: "",
+    },
+    createdBy: {
+      type: String,
+      default: "ADMIN",
+    },
+  },
+  { timestamps: true }
+);
+
+/* =========================================
+3. MODELS
+========================================= */
+
+const Product =
+  mongoose.models.Product || mongoose.model("Product", productSchema);
+
+const Category =
+  mongoose.models.Category || mongoose.model("Category", categorySchema);
+
+const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
+
+const StockMovement =
+  mongoose.models.StockMovement ||
+  mongoose.model("StockMovement", stockMovementSchema);
+
+/* =========================================
+4. COMMON HELPERS
+========================================= */
+
+const validId = (id) => mongoose.isValidObjectId(id);
+
+const sendError = (res, error, message = "Server error") => {
+  console.error(message, error);
+
+  return res.status(500).json({
+    success: false,
+    error: message,
+  });
+};
+
+const getDateRange = (from, to) => {
+  const start = from ? new Date(from) : new Date("2000-01-01T00:00:00.000Z");
+  const end = to ? new Date(to) : new Date();
+
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return null;
+  }
+
+  if (to) {
+    end.setHours(23, 59, 59, 999);
+  }
+
+  if (start > end) {
+    return null;
+  }
+
+  return { start, end };
+};
+
+/* =========================================
+5. FIREBASE ADMIN AUTHENTICATION
+========================================= */
+
+const requireAdmin = async (req, res, next) => {
+  try {
+    const authorization = req.headers.authorization;
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        error: "Authentication token required",
+      });
+    }
+
+    const token = authorization.split(" ")[1];
+    const decodedToken = await auth.verifyIdToken(token);
+
+    if (decodedToken.uid !== process.env.ADMIN_UID) {
+      return res.status(403).json({
+        success: false,
+        error: "Admin access denied",
+      });
+    }
+
+    req.admin = decodedToken;
+    next();
+  } catch (error) {
+    console.error("Admin authentication error:", error.message);
+
+    return res.status(401).json({
+      success: false,
+      error: "Invalid or expired authentication token",
+    });
+  }
+};
+
+/* =========================================
+6. SERVER HEALTH CHECK
+========================================= */
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Pure Enza Mart API is running",
+  });
+});
+
+app.get("/api/admin/check", requireAdmin, (req, res) => {
+  res.json({
+    success: true,
+    message: "Admin authenticated successfully",
+  });
+});
+
+/* =========================================
+7. PRODUCT MANAGEMENT API
+========================================= */
+
+// PUBLIC: GET ACTIVE PRODUCTS
+app.get("/api/products", async (req, res) => {
+  try {
+    const products = await Product.find({
+      isActive: true,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    res.json({
+      success: true,
+      totalProducts: products.length,
+      products,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load products");
+  }
+});
+
+// ADMIN: GET ALL PRODUCTS
+app.get("/api/admin/products", requireAdmin, async (req, res) => {
+  try {
+    const products = await Product.find().sort({ createdAt: -1 }).lean();
+
+    res.json({
+      success: true,
+      totalProducts: products.length,
+      products,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load products");
+  }
+});
+
+// ADMIN: ADD PRODUCT
+app.post("/api/admin/products", requireAdmin, async (req, res) => {
+  try {
+    const { name, category, price, costPrice, stock, weight, image } =
+      req.body;
+
+    if (
+      !String(name || "").trim() ||
+      !String(category || "").trim() ||
+      !String(weight || "").trim() ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) < 0 ||
+      (costPrice !== undefined &&
+        (!Number.isFinite(Number(costPrice)) || Number(costPrice) < 0)) ||
+      (stock !== undefined &&
+        (!Number.isFinite(Number(stock)) || Number(stock) < 0))
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "পণ্যের তথ্য সঠিকভাবে পূরণ করুন।",
+      });
+    }
+
+    const product = await Product.create({
+      name: String(name).trim(),
+      category: String(category).trim(),
+      price: Number(price),
+      costPrice: Number(costPrice || 0),
+      stock: Number(stock || 0),
+      weight: String(weight).trim(),
+      image: image || "",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Product added successfully",
+      product,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not add product");
+  }
+});
+
+// ADMIN: UPDATE PRODUCT
+app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid product ID",
+      });
+    }
+
+    const allowedFields = [
+      "name",
+      "category",
+      "price",
+      "costPrice",
+      "stock",
+      "weight",
+      "image",
+      "isActive",
+    ];
+
+    const updates = {};
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    for (const field of ["price", "costPrice", "stock"]) {
+      if (updates[field] !== undefined) {
+        const value = Number(updates[field]);
+
+        if (!Number.isFinite(value) || value < 0) {
+          return res.status(400).json({
+            success: false,
+            error: `Invalid ${field}`,
+          });
+        }
+
+        updates[field] = value;
+      }
+    }
+
+    const product = await Product.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: "Product not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Product updated successfully",
+      product,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not update product");
+  }
+});
+
+// ADMIN: DELETE PRODUCT
+app.delete("/api/admin/products/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid product ID",
+      });
+    }
+
+    const product = await Product.findByIdAndDelete(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: "Product not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Product deleted successfully",
+    });
+  } catch (error) {
+    sendError(res, error, "Could not delete product");
+  }
+});
+
+/* =========================================
+8. CATEGORY MANAGEMENT API
+========================================= */
+
+// PUBLIC: GET ACTIVE CATEGORIES
+app.get("/api/categories", async (req, res) => {
+  try {
+    const categories = await Category.find({
+      isActive: true,
+    })
+      .sort({ name: 1 })
+      .lean();
+
+    res.json({
+      success: true,
+      categories,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load categories");
+  }
+});
+
+// ADMIN: GET ALL CATEGORIES
+app.get("/api/admin/categories", requireAdmin, async (req, res) => {
+  try {
+    const categories = await Category.find().sort({ createdAt: -1 }).lean();
+
+    res.json({
+      success: true,
+      categories,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load categories");
+  }
+});
+
+// ADMIN: ADD CATEGORY
+app.post("/api/admin/categories", requireAdmin, async (req, res) => {
+  try {
+    const name = String(req.body.name || "").trim();
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        error: "Category name is required",
+      });
+    }
+
+    const category = await Category.create({
+      name,
+      description: req.body.description || "",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Category added successfully",
+      category,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        error: "এই ক্যাটাগরি আগে থেকেই আছে।",
+      });
+    }
+
+    sendError(res, error, "Could not add category");
+  }
+});
+
+// ADMIN: UPDATE CATEGORY
+app.put("/api/admin/categories/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid category ID",
+      });
+    }
+
+    const updates = {};
+
+    if (req.body.name !== undefined) {
+      const name = String(req.body.name).trim();
+
+      if (!name) {
+        return res.status(400).json({
+          success: false,
+          error: "Category name is required",
+        });
+      }
+
+      updates.name = name;
+    }
+
+    if (req.body.description !== undefined) {
+      updates.description = String(req.body.description);
+    }
+
+    if (req.body.isActive !== undefined) {
+      updates.isActive = Boolean(req.body.isActive);
+    }
+
+    const category = await Category.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        error: "Category not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Category updated successfully",
+      category,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        error: "এই ক্যাটাগরি আগে থেকেই আছে।",
+      });
+    }
+
+    sendError(res, error, "Could not update category");
+  }
+});
+
+// ADMIN: DELETE CATEGORY
+app.delete("/api/admin/categories/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid category ID",
+      });
+    }
+
+    const category = await Category.findById(req.params.id);
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        error: "Category not found",
+      });
+    }
+
+    const productUsingCategory = await Product.findOne({
+      category: category.name,
+    });
+
+    if (productUsingCategory) {
+      return res.status(409).json({
+        success: false,
+        error: "এই ক্যাটাগরিতে পণ্য আছে। আগে পণ্যের ক্যাটাগরি পরিবর্তন করুন।",
+      });
+    }
+
+    await Category.findByIdAndDelete(req.params.id);
+
+    res.json({
+      success: true,
+      message: "Category deleted successfully",
+    });
+  } catch (error) {
+    sendError(res, error, "Could not delete category");
+  }
+});
+
+/* =========================================
+9. CUSTOMER MANAGEMENT API
+   Customer data is derived from orders.
+========================================= */
+
+// ADMIN: GET ALL CUSTOMERS
+app.get("/api/admin/customers", requireAdmin, async (req, res) => {
+  try {
+    const customers = await Order.aggregate([
+      {
+        $sort: {
+          createdAt: -1,
+        },
+      },
+      {
+        $group: {
+          _id: "$phone",
+          name: {
+            $first: "$customerName",
+          },
+          phone: {
+            $first: "$phone",
+          },
+          address: {
+            $first: "$address",
+          },
+          totalOrders: {
+            $sum: 1,
+          },
+          totalSpent: {
+            $sum: {
+              $cond: [{ $ne: ["$status", "Cancelled"] }, "$totalPrice", 0],
+            },
+          },
+          lastOrderDate: {
+            $max: "$createdAt",
+          },
+        },
+      },
+      {
+        $sort: {
+          lastOrderDate: -1,
+        },
+      },
+    ]);
+
+    res.json({
+      success: true,
+      totalCustomers: customers.length,
+      customers,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load customers");
+  }
+});
+
+// ADMIN: GET CUSTOMER DETAILS
+app.get("/api/admin/customers/:phone", requireAdmin, async (req, res) => {
+  try {
+    const phone = String(req.params.phone).trim();
+
+    const orders = await Order.find({
+      phone,
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    if (!orders.length) {
+      return res.status(404).json({
+        success: false,
+        error: "Customer not found",
+      });
+    }
+
+    const validOrders = orders.filter((order) => order.status !== "Cancelled");
+
+    const customer = {
+      name: orders[0].customerName,
+      phone: orders[0].phone,
+      address: orders[0].address,
+      totalOrders: orders.length,
+      totalSpent: validOrders.reduce(
+        (sum, order) => sum + Number(order.totalPrice || 0),
+        0
+      ),
+      orders,
+    };
+
+    res.json({
+      success: true,
+      customer,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load customer");
+  }
+});
+
+/* =========================================
+10. STOCK MANAGEMENT API
+========================================= */
+
+// ADMIN: GET STOCK SUMMARY
+app.get("/api/admin/stock", requireAdmin, async (req, res) => {
+  try {
+    const products = await Product.find()
+      .select("name category stock price weight image")
+      .sort({ name: 1 })
+      .lean();
+
+    const lowStock = products.filter(
+      (product) => Number(product.stock) <= 5
+    );
+
+    res.json({
+      success: true,
+      totalProducts: products.length,
+      lowStockCount: lowStock.length,
+      products,
+      lowStock,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load stock");
+  }
+});
+
+// ADMIN: ADD / REMOVE / SET STOCK
+app.patch("/api/admin/stock/:productId", requireAdmin, async (req, res) => {
+  try {
+    const { type, quantity, note = "" } = req.body;
+
+    if (!validId(req.params.productId)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid product ID",
+      });
+    }
+
+    if (
+      !["IN", "OUT", "ADJUSTMENT"].includes(type) ||
+      !Number.isFinite(Number(quantity)) ||
+      Number(quantity) <= 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid stock movement details",
+      });
+    }
+
+    const product = await Product.findById(req.params.productId);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        error: "Product not found",
+      });
+    }
+
+    const previousStock = Number(product.stock || 0);
+    const amount = Number(quantity);
+
+    let newStock = previousStock;
+
+    if (type === "IN") {
+      newStock += amount;
+    }
+
+    if (type === "OUT") {
+      if (amount > previousStock) {
+        return res.status(400).json({
+          success: false,
+          error: "পর্যাপ্ত স্টক নেই।",
+        });
+      }
+
+      newStock -= amount;
+    }
+
+    if (type === "ADJUSTMENT") {
+      newStock = amount;
+    }
+
+    product.stock = newStock;
+    await product.save();
+
+    const movement = await StockMovement.create({
+      productId: product._id,
+      productName: product.name,
+      type,
+      quantity: amount,
+      previousStock,
+      newStock,
+      note: String(note).slice(0, 500),
+      createdBy: req.admin.uid,
+    });
+
+    res.json({
+      success: true,
+      message: "Stock updated successfully",
+      product,
+      movement,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not update stock");
+  }
+});
+
+// ADMIN: STOCK HISTORY
+app.get("/api/admin/stock/history", requireAdmin, async (req, res) => {
+  try {
+    const history = await StockMovement.find()
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .lean();
+
+    res.json({
+      success: true,
+      history,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load stock history");
+  }
+});
+
+/* =========================================
+11. CUSTOMER ORDER CONFIRMATION API
+========================================= */
+
+app.post("/api/orders/confirm", async (req, res) => {
+  try {
+    const { customerName, phone, address, cartItems, totalPrice } = req.body;
+
+    if (
+      !String(customerName || "").trim() ||
+      !String(phone || "").trim() ||
+      !String(address || "").trim() ||
+      !Array.isArray(cartItems) ||
+      cartItems.length === 0 ||
+      !Number.isFinite(Number(totalPrice)) ||
+      Number(totalPrice) <= 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Missing or invalid order details",
+      });
+    }
+
+    const newOrder = await Order.create({
+      customerName: String(customerName).trim(),
+      phone: String(phone).trim(),
+      address: String(address).trim(),
+      cartItems,
+      totalPrice: Number(totalPrice),
+      status: "Confirmed",
+      statusHistory: [
+        {
+          status: "Confirmed",
+          note: "Order placed by customer",
+          updatedAt: new Date(),
+        },
+      ],
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Order confirmed successfully",
+      orderId: newOrder._id,
+    });
+  } catch (error) {
+    sendError(res, error, "Order could not be processed");
+  }
+});
+
+/* =========================================
+12. ADMIN ORDER MANAGEMENT API
+========================================= */
+
+// GET ALL ORDERS
+app.get("/api/admin/orders", requireAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find().sort({ createdAt: -1 }).lean();
+
+    res.json({
+      success: true,
+      totalOrders: orders.length,
+      orders,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load orders");
+  }
+});
+
+// GET SINGLE ORDER
+app.get("/api/admin/orders/:id", requireAdmin, async (req, res) => {
+  try {
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid order ID",
+      });
+    }
+
+    const order = await Order.findById(req.params.id).lean();
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        error: "Order not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      order,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load order");
+  }
+});
+
+// UPDATE ORDER STATUS
+app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
+  try {
+    const { status, note = "" } = req.body;
+
+    const allowedStatuses = [
+      "Pending",
+      "Confirmed",
+      "Processing",
+      "Shipped",
+      "Delivered",
+      "Cancelled",
+    ];
+
+    if (!validId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid order ID",
+      });
+    }
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid order status",
+      });
+    }
+
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        error: "Order not found",
+      });
+    }
+
+    order.status = status;
+    order.statusHistory.push({
+      status,
+      note: String(note).slice(0, 500),
+      updatedAt: new Date(),
+    });
+
+    await order.save();
+
+    res.json({
+      success: true,
+      message: "Order status updated successfully",
+      order,
+    });
+  } catch (error) {
+    sendError(res, error, "Could not update order status");
+  }
+});
+
+/* =========================================
+13. SALES REPORT API
+========================================= */
+
+app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
+  try {
+    const range = getDateRange(req.query.from, req.query.to);
+
+    if (!range) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid date range",
+      });
+    }
+
+    const deliveredOrders = await Order.find({
+      status: "Delivered",
+      createdAt: {
+        $gte: range.start,
+        $lte: range.end,
+      },
+    }).lean();
+
+    const totalSales = deliveredOrders.reduce(
+      (sum, order) => sum + Number(order.totalPrice || 0),
+      0
+    );
+
+    const totalOrders = deliveredOrders.length;
+
+    let knownCost = 0;
+    let costDataComplete = true;
+
+    for (const order of deliveredOrders) {
+      for (const item of order.cartItems || []) {
+        const quantity = Number(item.quantity ?? item.qty ?? 1);
+        const cost = item.costPriceSnapshot;
+
+        if (
+          cost === undefined ||
+          cost === null ||
+          !Number.isFinite(Number(cost))
+        ) {
+          costDataComplete = false;
+          continue;
+        }
+
+        knownCost += Number(cost) * quantity;
+      }
+    }
+
+    const grossProfit = costDataComplete ? totalSales - knownCost : null;
+
+    const dailySales = await Order.aggregate([
+      {
+        $match: {
+          status: "Delivered",
+          createdAt: {
+            $gte: range.start,
+            $lte: range.end,
+          },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          sales: {
+            $sum: "$totalPrice",
+          },
+          orders: {
+            $sum: 1,
+          },
+        },
+      },
+      {
+        $sort: {
+          _id: 1,
+        },
+      },
+    ]);
+
+    res.json({
+      success: true,
+      report: {
+        totalSales,
+        totalOrders,
+        averageOrderValue: totalOrders > 0 ? totalSales / totalOrders : 0,
+        grossProfit,
+        profitAvailable: costDataComplete,
+        profitMessage: costDataComplete
+          ? "সংরক্ষিত ক্রয়মূল্য অনুযায়ী Gross Profit"
+          : "কিছু অর্ডারে ক্রয়মূল্যের তথ্য নেই। প্রকৃত লাভ নির্ধারণ করা যাচ্ছে না।",
+        dailySales,
+        from: range.start,
+        to: range.end,
+      },
+    });
+  } catch (error) {
+    sendError(res, error, "Could not generate sales report");
+  }
+});
+
+/* =========================================
+14. WALLET / SALES SUMMARY API
+========================================= */
+
+app.get("/api/developer/wallet", requireAdmin, async (req, res) => {
+  try {
+    const result = await Order.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalOrders: {
+            $sum: 1,
+          },
+          cancelledOrders: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Cancelled"] }, 1, 0],
+            },
+          },
+          deliveredOrders: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Delivered"] }, 1, 0],
+            },
+          },
+          totalSales: {
+            $sum: {
+              $cond: [{ $eq: ["$status", "Delivered"] }, "$totalPrice", 0],
+            },
+          },
+        },
+      },
+    ]);
+
+    const summary = result[0] || {
+      totalOrders: 0,
+      cancelledOrders: 0,
+      deliveredOrders: 0,
+      totalSales: 0,
+    };
+
+    res.json({
+      success: true,
+      wallet: {
+        totalOrders: summary.totalOrders,
+        cancelledOrders: summary.cancelledOrders,
+        deliveredOrders: summary.deliveredOrders,
+        totalBalance: summary.totalSales,
+        totalSales: summary.totalSales,
+        note: "এটি Delivered অর্ডারের মোট বিক্রয়। এটি Net Profit বা Developer Income নয়।",
+      },
+    });
+  } catch (error) {
+    sendError(res, error, "Could not load sales summary");
+  }
+});
+
+/* =========================================
+15. SERVER START
+========================================= */
+
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();
