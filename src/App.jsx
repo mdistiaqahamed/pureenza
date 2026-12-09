@@ -1,8 +1,6 @@
 import HomePage from "./HomePage";
 import AdminGate from "./Components/AdminGate";
 import AdminDashboard from "./Components/AdminDashboard";
-import AdminEntryButton from "./Components/AdminEntryButton";
-import PublicProducts from "./Components/PublicProducts";
 
 function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "");
@@ -15,13 +13,7 @@ function App() {
     );
   }
 
-  return (
-    <>
-      <HomePage />
-      <PublicProducts />
-      <AdminEntryButton />
-    </>
-  );
+  return <HomePage />;
 }
 
 export default App;
