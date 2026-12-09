@@ -1,4 +1,3 @@
-
 import {
   Leaf,
   MapPin,
@@ -7,6 +6,7 @@ import {
   ChevronRight,
   ShieldCheck,
   MessageCircle,
+  LockKeyhole,
 } from "lucide-react";
 
 const WHATSAPP_URL = "https://wa.me/8801711773290";
@@ -67,9 +67,6 @@ const Footer = () => {
     { name: "পেমেন্ট", href: "#contact" },
     { name: "WhatsApp-এ অর্ডার", href: WHATSAPP_URL, external: true },
     { name: "সরাসরি কল করুন", href: "tel:+8801711773290" },
-
-    // Private Admin Entry
-    { name: "সাইট তথ্য", href: "/admin" },
   ];
 
   return (
@@ -197,6 +194,17 @@ const Footer = () => {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Footer-bottom Admin Entry */}
+        <div className="mt-7 flex justify-center border-t border-[#E5D3A6]/70 pt-5">
+          <a
+            href="/admin"
+            className="inline-flex items-center gap-2 rounded-full border border-[#C8A55E] bg-[#103D29] px-5 py-2.5 text-sm font-bold text-[#FFF8DF] shadow-[0_8px_20px_rgba(16,61,41,.16)] transition hover:-translate-y-0.5 hover:bg-[#18583B]"
+          >
+            <LockKeyhole size={16} />
+            Admin Login
+          </a>
         </div>
       </div>
 
