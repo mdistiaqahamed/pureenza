@@ -173,6 +173,15 @@ function BrandPhotoBanner() {
   const [failedImages, setFailedImages] = useState({});
   const slide = BRAND_BANNER_SLIDES[active];
 
+  /* সব ছবি আগে থেকে লোড করে রাখি, যাতে স্লাইড বদলের সময় ছবি আধা-লোড অবস্থায় না আঁকে (iOS Safari bug) */
+  useEffect(() => {
+    BRAND_BANNER_SLIDES.forEach(({ image }) => {
+      const preload = new Image();
+      preload.src = image;
+      preload.decode?.().catch(() => {});
+    });
+  }, []);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setActive((current) => (current + 1) % BRAND_BANNER_SLIDES.length);
@@ -240,8 +249,6 @@ function BrandPhotoBanner() {
             </div>
 
             <div className="brand-banner-image order-1 relative flex min-h-[230px] items-center justify-center lg:order-2 lg:min-h-[350px]">
-              <div className="absolute h-[210px] w-[210px] rounded-full border border-[#C9A45D]/50 sm:h-[320px] sm:w-[320px]" />
-              <div className="absolute h-[180px] w-[180px] rounded-full border border-dashed border-[#C9A45D]/60 sm:h-[275px] sm:w-[275px]" />
               <div className="absolute h-[190px] w-[190px] rounded-full bg-white/60 blur-2xl sm:h-[290px] sm:w-[290px]" />
 
               {!failedImages[slide.image] ? (

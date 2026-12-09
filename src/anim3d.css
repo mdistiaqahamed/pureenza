@@ -12,10 +12,6 @@
     0%, 100% { transform: perspective(1000px) rotateY(-16deg) rotateX(3deg) translateY(0); }
     50% { transform: perspective(1000px) rotateY(16deg) rotateX(-2deg) translateY(-14px); }
   }
-  #root .brand-banner-image > div:nth-child(1) { border-width: 2px; animation: a3-orbit 9s linear infinite; }
-  #root .brand-banner-image > div:nth-child(2) { border-width: 2px; animation: a3-orbit 7s linear infinite reverse; }
-  @keyframes a3-orbit { from { transform: translateY(clamp(100px, 13vw, 165px)) perspective(900px) rotateX(78deg) rotateZ(0) scale(1.55); } to { transform: translateY(clamp(100px, 13vw, 165px)) perspective(900px) rotateX(78deg) rotateZ(360deg) scale(1.55); } }
-  #root .brand-banner-image > div:nth-child(-n+2)::after { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: #e5b84b; box-shadow: 0 0 16px 4px rgba(229, 184, 75, .7); }
 
   /* ভাসমান সোনালি পাতা */
   .a3-leaves { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; perspective: 700px; }
@@ -66,5 +62,49 @@
       #root .pe-product-image { animation: a3-turn linear both; animation-timeline: view(); }
       @keyframes a3-turn { from { rotate: y -24deg; } to { rotate: y 24deg; } }
     }
+  }
+}
+
+/* ===== iPhone/মোবাইল ফিক্স: brand banner slider =====
+   iOS Safari একসাথে অনেক স্তরের 3D animation ঠিকমতো আঁকতে পারে না,
+   তাই টাচ ডিভাইসে banner-এ 3D বন্ধ করে হালকা 2D animation চলে।
+   Desktop-এ আগের 3D ডিজাইনই থাকে। */
+@media (hover: none), (pointer: coarse) {
+  #root section:has(> div .brand-banner-copy) > div > div.relative.isolate {
+    transform: none !important;
+    transition: none !important;
+    -webkit-mask-image: -webkit-radial-gradient(white, black);
+  }
+
+  #root .brand-banner-image {
+    perspective: none !important;
+    animation: bb-enter-2d .6s ease-out both !important;
+  }
+
+  #root .brand-banner-product {
+    transform-style: flat !important;
+    filter: none !important;
+    transition: none !important;
+    animation: bb-float-2d 5s ease-in-out infinite !important;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+
+  #root .brand-banner-copy {
+    animation: bb-copy-2d .5s ease-out both !important;
+  }
+
+  @keyframes bb-enter-2d {
+    from { opacity: 0; transform: translateX(28px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes bb-copy-2d {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes bb-float-2d {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
   }
 }
