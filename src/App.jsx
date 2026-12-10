@@ -1,7 +1,9 @@
+import { lazy, Suspense } from "react";
 import HomePage from "./HomePage";
-import AdminGate from "./Components/AdminGate";
-import AdminDashboard from "./Components/AdminDashboard";
-import QuickProductManager from "./Components/QuickProductManager";
+
+const AdminGate = lazy(() => import("./Components/AdminGate"));
+const AdminDashboard = lazy(() => import("./Components/AdminDashboard"));
+const QuickProductManager = lazy(() => import("./Components/QuickProductManager"));
 
 function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "");
@@ -9,17 +11,21 @@ function App() {
   // ছোট পণ্য-ম্যানেজার: শুধু পণ্য যোগ, মোছা ও দাম বদলানো
   if (currentPath === "/admin/products") {
     return (
-      <AdminGate>
-        <QuickProductManager />
-      </AdminGate>
+      <Suspense fallback={null}>
+        <AdminGate>
+          <QuickProductManager />
+        </AdminGate>
+      </Suspense>
     );
   }
 
   if (currentPath === "/admin") {
     return (
-      <AdminGate>
-        <AdminDashboard />
-      </AdminGate>
+      <Suspense fallback={null}>
+        <AdminGate>
+          <AdminDashboard />
+        </AdminGate>
+      </Suspense>
     );
   }
 

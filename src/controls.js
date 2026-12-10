@@ -35,6 +35,8 @@ export default function startControls() {
 
   // আসল লেখা মনে রাখা হয়, তাই ভাষা বদলে আবার ফেরা যায়
   const apply = (target, slot, current, write) => {
+    // বাংলা মোডে ইংরেজি অক্ষর না থাকলে অনুবাদের কিছু নেই — দ্রুত বাদ
+    if (lang === "bn" && !/[A-Za-z]/.test(current)) return;
     const saved = memory.get(target) || {};
     const entry = saved[slot];
     const source = entry && entry.shown === current ? entry.source : current;
@@ -97,11 +99,23 @@ export default function startControls() {
 
   setLanguage(lang);
 
+  // বদলগুলো জমিয়ে প্রতি frame-এ একবার করে প্রক্রিয়া করি
+  let queued = new Set();
+  let scheduled = false;
+  const flush = () => {
+    scheduled = false;
+    const nodes = queued;
+    queued = new Set();
+    nodes.forEach((node) => node.isConnected && visit(node));
+  };
   new MutationObserver((changes) => {
     changes.forEach((change) => {
-      if (change.type === "childList") change.addedNodes.forEach(visit);
-      else if (change.type === "characterData") visit(change.target);
-      else visit(change.target);
+      if (change.type === "childList") change.addedNodes.forEach((node) => queued.add(node));
+      else queued.add(change.target);
     });
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(flush);
+    }
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributeFilter: ATTRIBUTES });
 }

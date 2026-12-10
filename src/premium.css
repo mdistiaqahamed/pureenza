@@ -210,3 +210,18 @@ html.pe-intro-on #root * { animation-play-state: paused !important; }
 /* নিচে scroll করলে header উপরে সরে যায় */
 #root .sticky.top-0[class*="z-[90]"] { transition: transform .35s var(--pe-ease); }
 #root.pe-header-hidden .sticky.top-0[class*="z-[90]"] { transform: translateY(-115%); }
+
+
+/* ===== মোবাইল/টাচ ডিভাইস "lite" মোড: ল্যাগ কমাতে অসীম animation বন্ধ ===== */
+@media (hover: none), (pointer: coarse) {
+  #root .sticky.top-0 h1,
+  #root .brand-banner-copy h2,
+  #root .pure-reference-hero h1 { animation: none; }
+  #root .brand-banner-copy h2 { animation: pe-wipe 1s var(--pe-ease) .15s backwards; }
+  #root .pure-reference-hero .relative.z-10 > h1 { animation: pe-wipe 1.2s var(--pe-ease) .2s backwards; }
+  #root .sticky.top-0 a img { animation: none !important; }
+  .enza-product-art { animation: none !important; }
+  .a3-leaves i:nth-child(n+5) { display: none; }
+  #root .pe-image-area { perspective: none !important; }
+  #root .pe-product-image { animation: none !important; }
+}

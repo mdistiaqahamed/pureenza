@@ -174,14 +174,14 @@ function BrandPhotoBanner() {
   const [failedImages, setFailedImages] = useState({});
   const slide = BRAND_BANNER_SLIDES[active];
 
-  /* সব ছবি আগে থেকে লোড করে রাখি, যাতে স্লাইড বদলের সময় ছবি আধা-লোড অবস্থায় না আঁকে (iOS Safari bug) */
+  /* শুধু পরের স্লাইডের ছবি আগে থেকে লোড করি (সব একসাথে নয়, তাহলে শুরুতে ভারী হয়) */
   useEffect(() => {
-    BRAND_BANNER_SLIDES.forEach(({ image }) => {
-      const preload = new Image();
-      preload.src = image;
-      preload.decode?.().catch(() => {});
-    });
-  }, []);
+    const next = BRAND_BANNER_SLIDES[(active + 1) % BRAND_BANNER_SLIDES.length];
+    if (!next) return;
+    const preload = new Image();
+    preload.src = next.image;
+    preload.decode?.().catch(() => {});
+  }, [active]);
 
   useEffect(() => {
     const timer = setInterval(() => {

@@ -33,6 +33,11 @@ export default function startScrollReveal(root) {
     });
 
   // ক্যাটাগরি বদলালে নতুন card-ও animate হবে
-  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; scan(); });
+  }).observe(root, { childList: true, subtree: true });
   scan();
 }

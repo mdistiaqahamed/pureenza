@@ -25,7 +25,13 @@ export default function startAnim3d(root) {
       section.appendChild(layer);
     });
   };
-  new MutationObserver(addLeaves).observe(root, { childList: true, subtree: true });
+  let leavesQueued = false;
+  const leavesObserver = new MutationObserver(() => {
+    if (leavesQueued) return;
+    leavesQueued = true;
+    requestAnimationFrame(() => { leavesQueued = false; addLeaves(); });
+  });
+  leavesObserver.observe(root, { childList: true, subtree: true });
   addLeaves();
 
   /* card tilt */
