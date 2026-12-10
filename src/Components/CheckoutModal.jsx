@@ -8,6 +8,7 @@ import {
   Truck,
 } from "lucide-react";
 import { API_URL } from "../api";
+import { saveMyOrder } from "../myOrders";
 
 const WHATSAPP_NUMBER = "8801711773290";
 
@@ -127,9 +128,19 @@ export default function CheckoutModal({
       const data = await response.json();
 
       if (data.success) {
-        setPlaced(
-          snapshot({ via: "site", orderId: String(data.orderId || "").slice(-6).toUpperCase() })
-        );
+        const shot = snapshot({ via: "site", orderId: String(data.orderId || "").slice(-6).toUpperCase() });
+        setPlaced(shot);
+        if (data.orderId) {
+          // এই ফোনে "আমার অর্ডার"-এ দেখানোর জন্য সংরক্ষণ
+          saveMyOrder({
+            id: String(data.orderId),
+            code: shot.orderId,
+            status: "Confirmed",
+            createdAt: new Date().toISOString(),
+            totalPrice: shot.grandTotal,
+            items: shot.items.map(({ name, quantity, price }) => ({ name, quantity, price })),
+          });
+        }
         resetForm();
         onOrderPlaced?.();
       } else {
@@ -493,7 +504,7 @@ export default function CheckoutModal({
                   : "আমাদের লোক কিছুক্ষণের মধ্যে ফোন করে কনফার্ম করবে।"}
               </p>
               {placed.orderId ? (
-                <small>অর্ডার নম্বর: #{placed.orderId}</small>
+                <small>অর্ডার নম্বর: #{placed.orderId} — "আমার অ্যাকাউন্ট"-এ অবস্থা দেখতে পাবেন</small>
               ) : null}
 
               <div className="pe-checkout-receipt">

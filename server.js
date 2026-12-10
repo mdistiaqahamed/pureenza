@@ -953,7 +953,7 @@ app.post("/api/orders/confirm", async (req, res) => {
 
     const newOrder = await Order.create({
       customerName: String(customerName).trim(),
-      phone: String(phone).trim(),
+      phone: String(phone).replace(/[\s-]/g, ""),
       address: String(address).trim(),
       cartItems,
       totalPrice: Number(totalPrice),
@@ -974,6 +974,58 @@ app.post("/api/orders/confirm", async (req, res) => {
     });
   } catch (error) {
     sendError(res, error, "Order could not be processed");
+  }
+});
+
+/* ---- গ্রাহকের নিজের অর্ডার দেখা (লগইন ছাড়াই) ----
+   ঠিকানা/ফোন কখনো ফেরত দেওয়া হয় না। অর্ডার দেখতে হলে হয় অর্ডারের গোপন id লাগে,
+   নয়তো ফোন নম্বর + অর্ডার নম্বর (৬ অক্ষর) দুটোই মিলতে হয়। */
+const publicOrder = (order) => ({
+  id: String(order._id),
+  code: String(order._id).slice(-6).toUpperCase(),
+  status: order.status,
+  createdAt: order.createdAt,
+  totalPrice: order.totalPrice,
+  items: (order.cartItems || []).map((item) => ({
+    name: item.name,
+    quantity: item.quantity,
+    price: item.price,
+  })),
+  timeline: (order.statusHistory || []).map((entry) => ({
+    status: entry.status,
+    updatedAt: entry.updatedAt,
+  })),
+});
+
+app.post("/api/orders/status", async (req, res) => {
+  try {
+    const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
+    const valid = ids.filter((id) => typeof id === "string" && validId(id)).slice(0, 20);
+    if (valid.length === 0) return res.json({ success: true, orders: [] });
+    const orders = await Order.find({ _id: { $in: valid } }).sort({ createdAt: -1 });
+    res.json({ success: true, orders: orders.map(publicOrder) });
+  } catch (error) {
+    sendError(res, error, "Could not load order status");
+  }
+});
+
+app.post("/api/orders/track", async (req, res) => {
+  try {
+    const digits = String(req.body.phone || "").replace(/\D/g, "").slice(-10);
+    const code = String(req.body.code || "").replace(/^#/, "").trim().toUpperCase();
+    if (digits.length < 10 || code.length !== 6) {
+      return res.status(400).json({ success: false, error: "Phone and order number required" });
+    }
+    // সংরক্ষিত নম্বরে স্পেস/ড্যাশ থাকলেও মেলাতে প্রতি অঙ্কের মাঝে ঐচ্ছিক ফাঁক ধরা হয়
+    const pattern = digits.split("").join("[\\s-]*") + "$";
+    const orders = await Order.find({ phone: { $regex: pattern } })
+      .sort({ createdAt: -1 })
+      .limit(50);
+    const match = orders.find((o) => String(o._id).slice(-6).toUpperCase() === code);
+    if (!match) return res.status(404).json({ success: false, error: "Order not found" });
+    res.json({ success: true, order: publicOrder(match) });
+  } catch (error) {
+    sendError(res, error, "Could not track order");
   }
 });
 

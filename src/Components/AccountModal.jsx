@@ -9,6 +9,7 @@ import {
   PackageCheck,
   Leaf,
 } from "lucide-react";
+import MyOrders from "./MyOrders";
 
 const WHATSAPP_NUMBER = "8801711773290";
 const SUPPORT_PHONE = "+8801711773290";
@@ -291,12 +292,14 @@ export default function AccountModal({ isOpen, onClose }) {
         </div>
 
         <div className="pe-account-body">
+          <MyOrders />
+
           <div className="pe-account-note">
             <ShieldCheck size={16} />
             <span>
               <strong>লগইন ছাড়াই অর্ডার করুন</strong> — ক্যাশ অন ডেলিভারিতে
-              পণ্য হাতে পেয়ে টাকা দিন। অর্ডার বা অর্ডার ট্র্যাকিংয়ে সহায়তার
-              জন্য সরাসরি যোগাযোগ করুন।
+              পণ্য হাতে পেয়ে টাকা দিন। অর্ডারের অবস্থা উপরে দেখুন, আর
+              সহায়তার জন্য সরাসরি যোগাযোগ করুন।
             </span>
           </div>
 
