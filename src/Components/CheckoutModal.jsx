@@ -16,13 +16,13 @@ export default function CheckoutModal({
   onClose,
   cartItems = [],
   totalPrice = 0,
-  onOrderSuccess,
+  onOrderPlaced,
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
-  const [successMsg, setSuccessMsg] = useState("");
+  const [placed, setPlaced] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   const delivery = cartItems.length > 0 ? 60 : 0;
@@ -54,21 +54,39 @@ export default function CheckoutModal({
     ].join("\n");
   };
 
+  const snapshot = (extra = {}) => ({
+    name: name.trim(),
+    items: cartItems.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: item.quantity,
+      price: Number(item.price || 0),
+    })),
+    productsTotal: Number(totalPrice || 0),
+    delivery,
+    grandTotal,
+    ...extra,
+  });
+
+  const resetForm = () => {
+    setName("");
+    setPhone("");
+    setAddress("");
+  };
+
+  const finishAndClose = () => {
+    setPlaced(null);
+    onClose?.();
+  };
+
   const openWhatsAppOrder = () => {
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
       buildOrderMessage()
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setSuccessMsg(
-      "আপনার অর্ডারটি WhatsApp-এ পাঠানো হয়েছে। Send চাপলে অর্ডার নিশ্চিত হবে।"
-    );
-    setTimeout(() => {
-      setSuccessMsg("");
-      setName("");
-      setPhone("");
-      setAddress("");
-      onOrderSuccess?.();
-    }, 2800);
+    setPlaced(snapshot({ via: "whatsapp" }));
+    resetForm();
+    onOrderPlaced?.();
   };
 
   const handleConfirmOrder = async (e) => {
@@ -109,14 +127,11 @@ export default function CheckoutModal({
       const data = await response.json();
 
       if (data.success) {
-        setSuccessMsg("আপনার অর্ডারটি সফলভাবে কনফার্ম হয়েছে! ধন্যবাদ।");
-        setTimeout(() => {
-          setSuccessMsg("");
-          setName("");
-          setPhone("");
-          setAddress("");
-          onOrderSuccess?.();
-        }, 2200);
+        setPlaced(
+          snapshot({ via: "site", orderId: String(data.orderId || "").slice(-6).toUpperCase() })
+        );
+        resetForm();
+        onOrderPlaced?.();
       } else {
         setErrorMsg("অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
       }
@@ -129,7 +144,7 @@ export default function CheckoutModal({
   };
 
   return (
-    <div className="pe-checkout-backdrop" onClick={onClose}>
+    <div className="pe-checkout-backdrop" onClick={placed ? finishAndClose : onClose}>
       <style>{`
         .pe-checkout-backdrop {
           position: fixed;
@@ -410,6 +425,13 @@ export default function CheckoutModal({
           font-size: 11px;
         }
 
+        .pe-checkout-thanks { margin: 0; color: #a7f3d0; font-size: 18px; font-weight: 800; line-height: 1.5; }
+        .pe-checkout-receipt { width: 100%; margin-top: 6px; padding: 10px 14px; border: 1px solid rgba(241, 217, 156, .24); border-radius: 14px; background: rgba(255, 248, 230, .055); text-align: left; }
+        .pe-checkout-receipt div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; color: rgba(255, 246, 223, .8); font-size: 12px; font-weight: 600; border-bottom: 1px solid rgba(241, 217, 156, .12); }
+        .pe-checkout-receipt .grand { border-bottom: 0; color: #f4ce72; font-size: 15px; font-weight: 800; }
+        .pe-checkout-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 12px; background: #25d366; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
+        .pe-checkout-again { width: 100%; min-height: 40px; border: 1px solid rgba(241, 217, 156, .35); border-radius: 12px; background: transparent; color: #ffe9ad; font-size: 13px; font-weight: 700; cursor: pointer; }
+
         @keyframes peCheckoutFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes peCheckoutPop { from { opacity: 0; transform: scale(.94) translateY(16px); } to { opacity: 1; transform: none; } }
 
@@ -448,7 +470,7 @@ export default function CheckoutModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={placed ? finishAndClose : onClose}
             aria-label="বন্ধ করুন"
             className="pe-checkout-close"
           >
@@ -457,15 +479,55 @@ export default function CheckoutModal({
         </div>
 
         <div className="pe-checkout-body">
-          {successMsg ? (
+          {placed ? (
             <div className="pe-checkout-success">
               <div className="pe-checkout-success-icon">
                 <CheckCircle size={32} />
               </div>
-              <p>{successMsg}</p>
-              <small>
-                <MessageCircle size={13} /> Pure Enza Mart
-              </small>
+              <h3 className="pe-checkout-thanks">
+                ধন্যবাদ {placed.name}, অর্ডার পেয়েছি
+              </h3>
+              <p>
+                {placed.via === "whatsapp"
+                  ? "WhatsApp-এ মেসেজটি Send করলে অর্ডার নিশ্চিত হবে।"
+                  : "আমাদের লোক কিছুক্ষণের মধ্যে ফোন করে কনফার্ম করবে।"}
+              </p>
+              {placed.orderId ? (
+                <small>অর্ডার নম্বর: #{placed.orderId}</small>
+              ) : null}
+
+              <div className="pe-checkout-receipt">
+                {placed.items.map((item) => (
+                  <div key={item.id}>
+                    <span>{item.name} × {item.quantity}</span>
+                    <span>৳{(item.price * item.quantity).toLocaleString("en-US")}</span>
+                  </div>
+                ))}
+                <div>
+                  <span>ডেলিভারি</span>
+                  <span>৳{placed.delivery}</span>
+                </div>
+                <div className="grand">
+                  <span>মোট</span>
+                  <span>৳{placed.grandTotal.toLocaleString("en-US")}</span>
+                </div>
+              </div>
+
+              <a
+                className="pe-checkout-wa"
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                  `আসসালামু আলাইকুম, আমি ${placed.name}। আমার অর্ডার${
+                    placed.orderId ? ` (#${placed.orderId})` : ""
+                  } নিয়ে কথা বলতে চাই।`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={17} /> WhatsApp-এ যোগাযোগ করুন
+              </a>
+              <button type="button" className="pe-checkout-again" onClick={finishAndClose}>
+                আরও কেনাকাটা করুন
+              </button>
             </div>
           ) : (
             <>

@@ -461,13 +461,10 @@ export default function App() {
     setIsCheckoutOpen(true);
   };
 
-  const handleOrderSuccess = () => {
-    if (buyNowItems) {
-      setBuyNowItems(null);
-    } else {
-      setCartItems([]);
-    }
-    setIsCheckoutOpen(false);
+  // অর্ডার হয়ে গেলে ব্যাগ খালি করি, কিন্তু রসিদ দেখাতে modal খোলা থাকে
+  const handleOrderPlaced = () => {
+    if (buyNowItems) setBuyNowItems(null);
+    else setCartItems([]);
   };
 
   const closeCheckout = () => {
@@ -529,7 +526,7 @@ export default function App() {
               (sum, item) => sum + Number(item.price || 0) * item.quantity,
               0
             )}
-            onOrderSuccess={handleOrderSuccess}
+            onOrderPlaced={handleOrderPlaced}
           />
 
           <DetailsModal
