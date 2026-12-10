@@ -3,9 +3,8 @@ import { API_URL } from "./api";
 import { DUMMY_PRODUCTS, buildStoreProduct } from "./Components/CardsSection";
 
 /*
-  সাইটের পণ্য কোথা থেকে আসে:
-  1) Admin Dashboard-এ যোগ করা পণ্য (ডাটাবেস) থাকলে সেগুলোই সাইটে দেখায়
-  2) ডাটাবেস ফাঁকা বা সার্ভার না পেলে আগের ১২টি পণ্য (কোডের তালিকা) দেখায়
+  সাইটের পণ্য: সবসময় আগের ১২টি পণ্য (কোডের তালিকা), তার পরে পণ্য-ম্যানেজার থেকে যোগ করা পণ্য।
+  সার্ভার না পেলে বা কিছু যোগ না করা থাকলে শুধু আগের পণ্যগুলোই দেখায়, সাইট আগের মতোই থাকে।
   শেষবার পাওয়া তালিকা ব্রাউজারে জমা থাকে, তাই পরেরবার সাইট সঙ্গে সঙ্গে ঠিক তালিকা দেখায়।
 */
 
@@ -41,12 +40,21 @@ function fromDb(item) {
   });
 }
 
+// ডাটাবেসের পণ্য থেকে সাইটের পূর্ণ তালিকা বানায়। কোডের পণ্যের একই নামের পণ্য বাদ যায় (দ্বিগুণ দেখানো ঠেকাতে)
+function mergeProducts(dbList) {
+  const builtInNames = new Set(DUMMY_PRODUCTS.map((p) => p.name.trim()));
+  const extra = dbList
+    .filter((item) => !builtInNames.has(String(item.name || "").trim()))
+    .map(fromDb);
+  return [...DUMMY_PRODUCTS, ...extra];
+}
+
 function readCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const list = JSON.parse(raw);
-    return Array.isArray(list) && list.length > 0 ? list.map(fromDb) : null;
+    return Array.isArray(list) && list.length > 0 ? mergeProducts(list) : null;
   } catch {
     return null;
   }
@@ -80,11 +88,7 @@ export default function useStoreProducts() {
         if (!data?.success || !Array.isArray(data.products)) return;
 
         writeCache(data.products);
-        setProducts(
-          data.products.length > 0
-            ? data.products.map(fromDb)
-            : DUMMY_PRODUCTS
-        );
+        setProducts(mergeProducts(data.products));
       })
       .catch(() => {
         // সার্ভার না পেলে বর্তমান তালিকাই থাকে

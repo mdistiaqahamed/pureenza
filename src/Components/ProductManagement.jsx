@@ -7,19 +7,6 @@ import {
 
 import { auth } from "../firebase";
 import { API_URL } from "../api";
-import { DUMMY_PRODUCTS } from "./CardsSection";
-
-// সাইটের ফিল্টার কী → Admin-এর ক্যাটাগরি (বাংলা)
-const SITE_CATEGORY_NAMES = {
-  rice: "চাল",
-  oil: "তেল",
-  ghee: "ঘি",
-  milk: "দুধ",
-  doi: "দই",
-  chili: "মসলা",
-  turmeric: "মসলা",
-  tea: "চা",
-};
 
 const emptyForm = {
   name: "",
@@ -42,7 +29,6 @@ export default function ProductManagement() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-  const [importing, setImporting] = useState(false);
   const [error, setError] = useState("");
 
   // Get Firebase authentication token
@@ -234,49 +220,6 @@ export default function ProductManagement() {
       alert(err.message || "পণ্য সংরক্ষণ করা যায়নি।");
     } finally {
       setSaving(false);
-    }
-  };
-
-  // সাইটের বর্তমান পণ্যগুলো এক ক্লিকে ডাটাবেসে তোলা (যাতে এখান থেকেই দাম বদলানো/মোছা যায়)
-  const importSiteProducts = async () => {
-    if (
-      !window.confirm(
-        `সাইটে এখন যে ${DUMMY_PRODUCTS.length}টি পণ্য আছে, সেগুলো ডাটাবেসে তোলা হবে। এরপর এখান থেকেই দাম বদলাতে ও পণ্য মুছতে পারবেন। চালিয়ে যাবেন?`
-      )
-    ) {
-      return;
-    }
-
-    try {
-      setImporting(true);
-      setError("");
-
-      for (const item of DUMMY_PRODUCTS) {
-        await apiRequest("/api/admin/products", {
-          method: "POST",
-          body: JSON.stringify({
-            name: item.name,
-            category: SITE_CATEGORY_NAMES[item.category] || "অন্যান্য",
-            price: item.price,
-            originalPrice: item.originalPrice || 0,
-            costPrice: 0,
-            stock: 0,
-            weight: item.weight,
-            image: item.image,
-          }),
-        });
-      }
-
-      await fetchProducts();
-      alert(
-        "সাইটের সব পণ্য ডাটাবেসে তোলা হয়েছে! স্টক ও ক্রয়মূল্য এখন ০ আছে, দরকারমতো এডিট করুন।"
-      );
-    } catch (err) {
-      console.error("Import error:", err);
-      alert(err.message || "পণ্য তোলা যায়নি। আবার চেষ্টা করুন।");
-      await fetchProducts();
-    } finally {
-      setImporting(false);
     }
   };
 
@@ -545,24 +488,6 @@ export default function ProductManagement() {
                       {search
                         ? "কোনো পণ্য পাওয়া যায়নি।"
                         : "এখনো কোনো পণ্য যোগ করা হয়নি।"}
-
-                      {!search && !error && (
-                        <div className="mt-4">
-                          <button
-                            type="button"
-                            onClick={importSiteProducts}
-                            disabled={importing}
-                            className="rounded-xl border border-[#b58b3b] bg-[#fff9ed] px-5 py-3 text-sm font-bold text-[#80652e] hover:bg-[#f8efde] disabled:opacity-60"
-                          >
-                            {importing
-                              ? "তোলা হচ্ছে..."
-                              : `সাইটের বর্তমান ${DUMMY_PRODUCTS.length}টি পণ্য এখানে তুলুন`}
-                          </button>
-                          <p className="mt-2 text-xs text-gray-400">
-                            এক ক্লিকে সব পণ্য এখানে আসবে, তারপর দাম বদলানো ও মোছা যাবে।
-                          </p>
-                        </div>
-                      )}
                     </td>
                   </tr>
                 )}
