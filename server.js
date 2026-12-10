@@ -94,6 +94,12 @@ const productSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // আগের দাম (ঐচ্ছিক) — সাইটে কেটে দেখানো হয় ও ছাড়ের % বের হয়
+    originalPrice: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     stock: {
       type: Number,
       default: 0,
@@ -346,7 +352,8 @@ app.get("/api/products", async (req, res) => {
     const products = await Product.find({
       isActive: true,
     })
-      .sort({ createdAt: -1 })
+      .select("-costPrice")
+      .sort({ createdAt: 1 })
       .lean();
 
     res.json({
@@ -377,8 +384,16 @@ app.get("/api/admin/products", requireAdmin, async (req, res) => {
 // ADMIN: ADD PRODUCT
 app.post("/api/admin/products", requireAdmin, async (req, res) => {
   try {
-    const { name, category, price, costPrice, stock, weight, image } =
-      req.body;
+    const {
+      name,
+      category,
+      price,
+      costPrice,
+      originalPrice,
+      stock,
+      weight,
+      image,
+    } = req.body;
 
     if (
       !String(name || "").trim() ||
@@ -388,6 +403,9 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
       Number(price) < 0 ||
       (costPrice !== undefined &&
         (!Number.isFinite(Number(costPrice)) || Number(costPrice) < 0)) ||
+      (originalPrice !== undefined &&
+        (!Number.isFinite(Number(originalPrice)) ||
+          Number(originalPrice) < 0)) ||
       (stock !== undefined &&
         (!Number.isFinite(Number(stock)) || Number(stock) < 0))
     ) {
@@ -402,6 +420,7 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
       category: String(category).trim(),
       price: Number(price),
       costPrice: Number(costPrice || 0),
+      originalPrice: Number(originalPrice || 0),
       stock: Number(stock || 0),
       weight: String(weight).trim(),
       image: image || "",
@@ -432,6 +451,7 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
       "category",
       "price",
       "costPrice",
+      "originalPrice",
       "stock",
       "weight",
       "image",
@@ -446,7 +466,7 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
       }
     }
 
-    for (const field of ["price", "costPrice", "stock"]) {
+    for (const field of ["price", "costPrice", "originalPrice", "stock"]) {
       if (updates[field] !== undefined) {
         const value = Number(updates[field]);
 

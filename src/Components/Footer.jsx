@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ShieldCheck,
   MessageCircle,
+  Lock,
 } from "lucide-react";
 
 const WHATSAPP_URL = "https://wa.me/8801711773290";
@@ -66,7 +67,6 @@ const Footer = () => {
     { name: "পেমেন্ট", href: "#contact" },
     { name: "WhatsApp-এ অর্ডার", href: WHATSAPP_URL, external: true },
     { name: "সরাসরি কল করুন", href: "tel:+8801711773290" },
-    { name: "সাইট তথ্য", href: "/admin" },
   ];
 
   return (
@@ -158,6 +158,18 @@ const Footer = () => {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Admin Login — পণ্য যোগ/মোছা ও দাম বদলানোর জন্য */}
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <a
+            href="/admin"
+            className="inline-flex items-center gap-2 rounded-full border border-[#D5A83E] bg-[#103D29] px-7 py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#18583B] hover:shadow-xl"
+          >
+            <Lock size={17} className="text-[#E5B84B]" />
+            অ্যাডমিন লগইন
+          </a>
+          <span className="text-xs text-[#9A8B70]">শুধু মালিকের জন্য</span>
         </div>
       </div>
 

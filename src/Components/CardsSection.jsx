@@ -34,7 +34,8 @@ const IMAGE_PRODUCTS = [
   { id: 12, name: "প্রিমিয়াম চা", category: "tea", image: "/card/singletea.jpg", weight: "৫০০ গ্রাম", price: 380, originalPrice: 430 },
 ];
 
-export const DUMMY_PRODUCTS = IMAGE_PRODUCTS.map((product) => ({
+// একটি পণ্যকে সাইটের কার্ড/ডিটেইলস-এর পূর্ণ রূপে সাজায় (কোডের তালিকা ও ডাটাবেস — দুই জায়গার পণ্যের জন্যই)
+export const buildStoreProduct = (product) => ({
   ...product,
   rating: "4.8",
   reviewCount: 0,
@@ -50,7 +51,9 @@ export const DUMMY_PRODUCTS = IMAGE_PRODUCTS.map((product) => ({
   usageTable: [],
   storageTips: ["শুকনো ও পরিষ্কার স্থানে সংরক্ষণ করুন।"],
   keywords: [product.category, product.name],
-}));
+});
+
+export const DUMMY_PRODUCTS = IMAGE_PRODUCTS.map(buildStoreProduct);
 
 /* =========================================
    CATEGORIES
@@ -200,6 +203,7 @@ function ProductCard({
 ========================================= */
 
 export default function CardsSection({
+  products = DUMMY_PRODUCTS,
   searchQuery = "",
   selectedCategory = "all",
   setSelectedCategory,
@@ -227,9 +231,9 @@ export default function CardsSection({
 
   const filteredProducts = useMemo(() => {
     // বাংলা / Banglish / বানান ভুল / সম্পর্কিত শব্দ — সবই ধরে
-    const scores = scoreProducts(DUMMY_PRODUCTS, activeSearch);
+    const scores = scoreProducts(products, activeSearch);
 
-    const list = DUMMY_PRODUCTS.filter((product) => {
+    const list = products.filter((product) => {
       const matchesCategory =
         !!scores || // সার্চ করলে ক্যাটাগরি ফিল্টার বাদ — সব পণ্যের মধ্যে খোঁজে
         activeCategory === "all" ||
@@ -245,7 +249,7 @@ export default function CardsSection({
     return scores
       ? [...list].sort((a, b) => (scores.get(b.id) || 0) - (scores.get(a.id) || 0))
       : list;
-  }, [activeCategory, activeSearch]);
+  }, [products, activeCategory, activeSearch]);
 
   return (
     <section className="pe-products-section" id="products">

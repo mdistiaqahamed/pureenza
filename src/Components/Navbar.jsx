@@ -505,6 +505,7 @@ const navItems = [
 ];
 
 export default function Navbar({
+  products = DUMMY_PRODUCTS,
   cartCount = 0,
   onOpenCart,
   wishlistCount = 0,
@@ -534,9 +535,9 @@ export default function Navbar({
   }, []);
 
   const suggestions = (() => {
-    const scores = scoreProducts(DUMMY_PRODUCTS, searchQuery);
+    const scores = scoreProducts(products, searchQuery);
     if (!scores) return null;
-    return DUMMY_PRODUCTS.filter((p) => scores.has(p.id)).sort(
+    return products.filter((p) => scores.has(p.id)).sort(
       (a, b) => scores.get(b.id) - scores.get(a.id)
     );
   })();

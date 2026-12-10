@@ -5,7 +5,8 @@ import "./App.css";
 import Navbar from "./Components/Navbar";
 import CartDrawer from "./Components/CartDrawer";
 import CheckoutModal from "./Components/CheckoutModal";
-import CardsSection, { DUMMY_PRODUCTS } from "./Components/CardsSection";
+import CardsSection from "./Components/CardsSection";
+import useStoreProducts from "./useStoreProducts";
 import DetailsModal from "./Components/DetailsModal";
 import WishlistModal from "./Components/WishlistModal";
 import AccountModal from "./Components/AccountModal";
@@ -340,6 +341,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [toast, setToast] = useState(null);
+  const products = useStoreProducts();
   const [wishlist, setWishlist] = useState([]);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -348,7 +350,9 @@ export default function App() {
     try {
       const saved = JSON.parse(localStorage.getItem("peWishlist") || "[]");
       if (Array.isArray(saved)) {
-        setWishlist(saved.filter((id) => typeof id === "number"));
+        setWishlist(
+          saved.filter((id) => typeof id === "number" || typeof id === "string")
+        );
       }
     } catch {
       // ignore corrupt storage
@@ -447,7 +451,7 @@ export default function App() {
     });
   };
 
-  const wishlistProducts = DUMMY_PRODUCTS.filter((product) =>
+  const wishlistProducts = products.filter((product) =>
     wishlist.includes(product.id)
   );
 
@@ -494,6 +498,7 @@ export default function App() {
       <div className="relative z-10 flex min-h-screen flex-col justify-between">
         <div>
           <Navbar
+            products={products}
             cartCount={totalCartCount}
             onOpenCart={() => setIsCartOpen(true)}
             wishlistCount={wishlist.length}
@@ -645,6 +650,7 @@ export default function App() {
 
           {/* Product Section */}
           <CardsSection
+            products={products}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
             searchQuery={searchQuery}
