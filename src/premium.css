@@ -225,3 +225,23 @@ html.pe-intro-on #root * { animation-play-state: paused !important; }
   #root .pe-image-area { perspective: none !important; }
   #root .pe-product-image { animation: none !important; }
 }
+
+/* ===== মোবাইল স্মুথ মোড: সুন্দর থাকবে, কিন্তু শুধু GPU-বান্ধব (transform/opacity) animation ===== */
+@media (hover: none), (pointer: coarse) {
+  /* animation-এর ভেতরে blur ও ভারী backdrop-filter বাদ — এগুলোই frame ফেলে দেয় */
+  @keyframes pureEnzaTitleReveal {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .pe-wish-btn, #root [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .pe-checkout-backdrop, .pe-account-backdrop { backdrop-filter: none !important; background: rgba(3, 20, 13, .86) !important; }
+
+  /* আঙুল ছুঁলে হালকা চাপ-অনুভূতি */
+  #root .pe-product-card, #root .enza-category-card, #root button { -webkit-tap-highlight-color: transparent; }
+  #root .pe-product-card:active, #root .enza-category-card:active { scale: .975; transition: scale .12s ease-out; }
+  #root button:active { scale: .96; transition: scale .1s ease-out; }
+
+  /* প্রধান চলমান অংশ আলাদা GPU layer-এ */
+  #root .brand-banner-product, #root .a3-leaves i { will-change: transform; }
+  .a3-leaves i { animation-duration: 8s !important; }
+}

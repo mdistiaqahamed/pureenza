@@ -22,6 +22,12 @@ export default function startScrollEffects(root) {
     if (Math.abs(dy) > 6) lastY = y;
   };
 
-  window.addEventListener("scroll", update, { passive: true });
+  // scroll-এর প্রতিটি event-এ নয়, frame পিছু একবার
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; update(); });
+  }, { passive: true });
   update();
 }
