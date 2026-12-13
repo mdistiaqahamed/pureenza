@@ -17,6 +17,14 @@ import startTilt from './tilt3d.js'
     </StrictMode>,
     )
 
+// Safari (iPhone/iPad/Mac) ও টাচ ডিভাইসে ভারী 3D বন্ধ করার চিহ্ন (css: html.pe-flat)
+{
+  const ua = navigator.userAgent;
+  const isSafari = /safari/i.test(ua) && !/chrome|chromium|crios|fxios|edg|android|opr\//i.test(ua);
+  const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  if (isSafari || isTouch) document.documentElement.classList.add('pe-flat');
+}
+
 startScrollReveal(document.getElementById('root'))
 startScrollEffects(document.getElementById('root'))
 startControls()
