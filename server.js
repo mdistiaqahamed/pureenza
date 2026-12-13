@@ -1116,6 +1116,27 @@ app.put("/api/customer/me", requireCustomer, async (req, res) => {
   }
 });
 
+// অ্যাকাউন্ট ডিলিট: প্রোফাইল ও লগইন মুছে যায়। অর্ডারের রেকর্ড (ডেলিভারি/হিসাবের জন্য) থাকে, কিন্তু অ্যাকাউন্ট থেকে বিচ্ছিন্ন হয়।
+app.delete("/api/customer/me", requireCustomer, async (req, res) => {
+  try {
+    const { uid } = req.customer;
+    if (process.env.ADMIN_UID && uid === process.env.ADMIN_UID) {
+      return res.status(403).json({ success: false, error: "Admin account cannot be deleted here" });
+    }
+    await Customer.deleteOne({ uid });
+    await Order.updateMany({ uid }, { $set: { uid: "", email: "" } });
+    try {
+      await auth.deleteUser(uid);
+    } catch (error) {
+      // Firebase-এ আগেই মুছে গেলে বা সাময়িক ত্রুটিতে বাকি কাজ থামাই না
+      console.error("Firebase deleteUser failed:", error.message);
+    }
+    res.json({ success: true });
+  } catch (error) {
+    sendError(res, error, "Could not delete account");
+  }
+});
+
 // অ্যাকাউন্টের সব অর্ডার (যে ফোন/ব্রাউজার থেকেই করা হোক)
 app.get("/api/customer/orders", requireCustomer, async (req, res) => {
   try {

@@ -348,6 +348,15 @@ export default function App() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const customer = useCustomer(isAccountOpen || isCheckoutOpen);
 
+  // অ্যাকাউন্ট ডিলিটের পর ফিরে এলে নিশ্চিতকরণ বার্তা
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("accountDeleted") === "1") {
+      setToast({ id: Date.now(), text: "আপনার অ্যাকাউন্ট ডিলিট হয়েছে" });
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("peWishlist") || "[]");

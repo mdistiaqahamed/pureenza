@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, ClipboardList, Truck, UserRound, MapPin, LogOut, ShoppingBag,
   CheckCircle2, Wallet, ChevronRight, Eye, ArrowLeft, Check, X, Save, Package,
-  MessageCircle, Home,
+  MessageCircle, Home, Trash2, AlertTriangle,
 } from "lucide-react";
 import useCustomer, { friendlyAuthError } from "../customerAuth";
 import { loadMyOrders } from "../myOrders";
@@ -82,6 +82,10 @@ export default function CustomerDashboard() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState("");
   const [authError, setAuthError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const go = (id) => {
     setTab(id);
@@ -152,6 +156,24 @@ export default function CustomerDashboard() {
   const handleSignIn = async () => {
     setAuthError("");
     try { await signIn(); } catch (err) { setAuthError(friendlyAuthError(err)); }
+  };
+
+  const handleDelete = async () => {
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      const data = await authFetch("/api/customer/me", { method: "DELETE" });
+      if (!data.success) throw new Error("failed");
+      try {
+        localStorage.removeItem("peMyOrders");
+        localStorage.removeItem("peCustomerSignedIn");
+      } catch { /* ignore */ }
+      await signOut().catch(() => {});
+      window.location.href = "/?accountDeleted=1";
+    } catch {
+      setDeleteError("অ্যাকাউন্ট ডিলিট করা যায়নি। একটু পরে আবার চেষ্টা করুন।");
+      setDeleteBusy(false);
+    }
   };
 
   const firstName = (values.name || user?.name || "").split(" ")[0] || "বন্ধু";
@@ -319,6 +341,14 @@ export default function CustomerDashboard() {
               {saved === "error" && <p className="cd-err">সেভ করা যায়নি। আবার চেষ্টা করুন।</p>}
               <button type="submit" className="cd-gold" disabled={saving}><Save size={15} /> {saving ? "সেভ হচ্ছে…" : "তথ্য সেভ করুন"}</button>
             </form>
+
+            <div className="cd-danger">
+              <div>
+                <b><AlertTriangle size={16} /> অ্যাকাউন্ট ডিলিট</b>
+                <small>আপনার প্রোফাইল ও সেভ করা ঠিকানা মুছে যাবে এবং আর সাইন ইন করা যাবে না।</small>
+              </div>
+              <button type="button" onClick={() => { setConfirmText(""); setDeleteError(""); setDeleting(true); }}><Trash2 size={15} /> ডিলিট করুন</button>
+            </div>
           </section>
         )}
 
@@ -344,6 +374,31 @@ export default function CustomerDashboard() {
           <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => go(id)}><Icon size={19} />{short}</button>
         ))}
       </nav>
+
+      {deleting && (
+        <div className="cd-modal" onClick={() => !deleteBusy && setDeleting(false)}>
+          <div className="cd-sheet" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="cd-x" onClick={() => setDeleting(false)} disabled={deleteBusy} aria-label="বন্ধ করুন"><X size={18} /></button>
+            <div className="cd-delicon"><Trash2 size={26} /></div>
+            <h3 className="cd-deltitle">অ্যাকাউন্ট ডিলিট করবেন?</h3>
+            <ul className="cd-dellist">
+              <li>আপনার প্রোফাইল, নাম, মোবাইল ও সেভ করা ঠিকানা মুছে যাবে।</li>
+              <li>আপনার Google লগইন এই সাইট থেকে সরে যাবে।</li>
+              <li>এই ফোনে সংরক্ষিত অর্ডারের তালিকাও মুছে যাবে।</li>
+              <li>চলমান অর্ডার থাকলে সেটি ডেলিভারির জন্য আমাদের কাছে থাকবে। অর্ডারের রেকর্ড হিসাবের প্রয়োজনে সংরক্ষিত থাকে, কিন্তু আপনার অ্যাকাউন্টের সাথে আর যুক্ত থাকে না।</li>
+              <li>এটা আর ফেরানো যাবে না। চাইলে পরে নতুন অ্যাকাউন্ট খুলতে পারবেন।</li>
+            </ul>
+            <label className="cd-delconfirm"><span>নিশ্চিত করতে নিচের ঘরে <b>ডিলিট</b> লিখুন</span>
+              <input type="text" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="ডিলিট" autoComplete="off" />
+            </label>
+            {deleteError && <p className="cd-err">{deleteError}</p>}
+            <div className="cd-delbtns">
+              <button type="button" className="cd-keep" onClick={() => setDeleting(false)} disabled={deleteBusy}>না, রেখে দিন</button>
+              <button type="button" className="cd-del" onClick={handleDelete} disabled={deleteBusy || confirmText.trim() !== "ডিলিট"}>{deleteBusy ? "মুছে ফেলা হচ্ছে…" : "হ্যাঁ, ডিলিট করুন"}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {selected && (
         <div className="cd-modal" onClick={() => setSelected(null)}>
@@ -445,6 +500,17 @@ function DashStyle() {
       .cd-sheet h3 { margin:0; font-size:17px; font-weight:800; } .cd-sheet > small { display:block; margin-bottom:16px; color:var(--mut); font-size:12px; }
       .cd-x { position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; border:0; background:#f3ecd4; display:grid; place-items:center; }
       .cd-items { margin-top:18px; padding-top:12px; border-top:1px dashed #e3d6ad; } .cd-items div { display:flex; justify-content:space-between; gap:10px; padding:5px 0; font-size:13px; } .cd-items .tot { font-weight:800; color:#9a6a0a; font-size:14.5px; }
+      .cd-danger { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:26px; padding:16px; border-radius:16px; border:1px solid #f3c4c4; background:#fff5f5; }
+      .cd-danger b { display:flex; align-items:center; gap:7px; color:#b91c1c; font-size:14px; } .cd-danger small { display:block; margin-top:4px; color:#7f5a5a; font-size:12px; line-height:1.6; }
+      .cd-danger button { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; padding:10px 16px; border-radius:12px; border:1px solid #ef9a9a; background:#fff; color:#b91c1c; font-size:12.5px; font-weight:800; }
+      .cd-delicon { width:54px; height:54px; margin:0 auto 10px; border-radius:50%; background:#fee2e2; color:#dc2626; display:grid; place-items:center; }
+      .cd-deltitle { text-align:center; margin:0 0 12px !important; }
+      .cd-dellist { margin:0 0 14px; padding:0 0 0 18px; display:grid; gap:7px; color:#4b5a50; font-size:12.5px; line-height:1.7; }
+      .cd-delconfirm { display:grid; gap:7px; font-size:12.5px; font-weight:700; color:#3a4a40; } .cd-delconfirm input { padding:11px 13px; border:1px solid #e3b4b4; border-radius:12px; font:inherit; font-size:14px; outline:none; } .cd-delconfirm input:focus { border-color:#dc2626; }
+      .cd-delbtns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+      .cd-delbtns button { padding:12px 8px; border-radius:12px; font-size:13px; font-weight:800; border:1px solid #e3d6ad; background:#fff; color:var(--g1); }
+      .cd-delbtns .cd-del { background:#dc2626; border-color:#dc2626; color:#fff; } .cd-delbtns .cd-del:disabled { opacity:.45; cursor:not-allowed; }
+      @media (max-width: 900px) { .cd-danger { flex-direction:column; align-items:flex-start; } .cd-danger button { width:100%; justify-content:center; } }
       .cd-gate { margin:auto; width:calc(100% - 32px); max-width:400px; padding:32px 24px; border-radius:24px; background:#fff; border:1px solid #eee3c4; text-align:center; display:grid; gap:12px; justify-items:center; }
       .cd-gate img { height:70px; } .cd-gate h1 { margin:0; font-size:21px; font-weight:800; } .cd-gate p { margin:0; font-size:13px; color:var(--mut); line-height:1.7; }
       .cd-google { width:100%; padding:13px; border:1px solid #dadce0; border-radius:12px; background:#fff; font-size:14px; font-weight:800; color:#1f2937; }
