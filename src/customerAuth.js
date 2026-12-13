@@ -95,10 +95,23 @@ export default function useCustomer(active) {
   }, [user, authFetch]);
 
   const signIn = useCallback(async () => {
-    const { auth, GoogleAuthProvider, signInWithPopup } = await load();
+    const { auth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await load();
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithPopup(auth, provider);
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      // পপ-আপ আটকালে বা সমর্থিত না হলে সরাসরি Google-এর পেজে নিয়ে যাই, ফিরে এসে সাইন ইন হয়ে যাবে
+      if (
+        error?.code === "auth/popup-blocked" ||
+        error?.code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        writeFlag(true);
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      throw error;
+    }
   }, []);
 
   const signOut = useCallback(async () => {
