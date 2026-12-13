@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle,
   X,
@@ -18,6 +18,8 @@ export default function CheckoutModal({
   cartItems = [],
   totalPrice = 0,
   onOrderPlaced,
+  customer,
+  onOpenAccount,
 }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -28,6 +30,15 @@ export default function CheckoutModal({
 
   const delivery = cartItems.length > 0 ? 60 : 0;
   const grandTotal = Number(totalPrice || 0) + delivery;
+
+  // সাইন ইন করা থাকলে সেভ করা নাম, ফোন ও ঠিকানা নিজে থেকে বসে
+  const profile = customer?.profile;
+  useEffect(() => {
+    if (!isOpen || !profile) return;
+    setName((value) => value || profile.name || "");
+    setPhone((value) => value || profile.phone || "");
+    setAddress((value) => value || profile.address || "");
+  }, [isOpen, profile]);
 
   if (!isOpen) return null;
 
@@ -113,9 +124,14 @@ export default function CheckoutModal({
     setLoading(true);
 
     try {
+      // সাইন ইন থাকলে অর্ডারটি অ্যাকাউন্টের সাথে জুড়ে যায়
+      const token = customer?.user ? await customer.getToken().catch(() => null) : null;
       const response = await fetch(`${API_URL}/api/orders/confirm`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           customerName: name,
           phone,
@@ -140,6 +156,13 @@ export default function CheckoutModal({
             totalPrice: shot.grandTotal,
             items: shot.items.map(({ name, quantity, price }) => ({ name, quantity, price })),
           });
+        }
+        if (customer?.user && !customer.profile?.address) {
+          // প্রথম অর্ডারের তথ্য প্রোফাইলে সেভ — পরেরবার নিজে থেকে বসবে
+          customer
+            .authFetch("/api/customer/me", { method: "PUT", body: JSON.stringify({ name, phone, address }) })
+            .then((d) => d.success && customer.setProfile(d.customer))
+            .catch(() => {});
         }
         resetForm();
         onOrderPlaced?.();
@@ -443,6 +466,8 @@ export default function CheckoutModal({
         .pe-checkout-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 12px; background: #25d366; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
         .pe-checkout-again { width: 100%; min-height: 40px; border: 1px solid rgba(241, 217, 156, .35); border-radius: 12px; background: transparent; color: #ffe9ad; font-size: 13px; font-weight: 700; cursor: pointer; }
 
+        .pe-checkout-signin { padding: 10px 12px; border: 1px dashed rgba(241,217,156,.45); border-radius: 12px; background: rgba(241,217,156,.08); color: #ffe9ad; font-size: 11.5px; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: left; }
+
         @keyframes peCheckoutFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes peCheckoutPop { from { opacity: 0; transform: scale(.94) translateY(16px); } to { opacity: 1; transform: none; } }
 
@@ -580,6 +605,11 @@ export default function CheckoutModal({
               </div>
 
               <form className="pe-checkout-form" onSubmit={handleConfirmOrder}>
+                {customer && !customer.user && (
+                  <button type="button" className="pe-checkout-signin" onClick={onOpenAccount}>
+                    Google দিয়ে সাইন ইন করুন — ঠিকানা সেভ থাকবে ও অর্ডার ট্র্যাক করা যাবে
+                  </button>
+                )}
                 <div>
                   <label>আপনার নাম</label>
                   <input

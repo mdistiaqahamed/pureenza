@@ -181,6 +181,8 @@ const orderSchema = new mongoose.Schema({
     ],
     default: "Confirmed",
   },
+  uid: { type: String, default: "", index: true },
+  email: { type: String, default: "", trim: true },
   statusHistory: [
     {
       status: String,
@@ -248,6 +250,20 @@ const Product =
 const Category =
   mongoose.models.Category || mongoose.model("Category", categorySchema);
 
+const customerSchema = new mongoose.Schema(
+  {
+    uid: { type: String, required: true, unique: true },
+    email: { type: String, default: "", trim: true },
+    name: { type: String, default: "", trim: true },
+    phone: { type: String, default: "", trim: true },
+    address: { type: String, default: "", trim: true },
+  },
+  { timestamps: true }
+);
+
+const Customer =
+  mongoose.models.Customer || mongoose.model("Customer", customerSchema);
+
 const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
 
 const StockMovement =
@@ -291,6 +307,27 @@ const getDateRange = (from, to) => {
 /* =========================================
 5. FIREBASE ADMIN AUTHENTICATION
 ========================================= */
+
+// গ্রাহকের Google/Firebase token যাচাই (লগইন করা থাকলে)
+const readCustomer = async (req) => {
+  const authorization = req.headers.authorization;
+  if (!authorization?.startsWith("Bearer ")) return null;
+  try {
+    const decoded = await auth.verifyIdToken(authorization.split(" ")[1]);
+    return decoded;
+  } catch {
+    return null;
+  }
+};
+
+const requireCustomer = async (req, res, next) => {
+  const user = await readCustomer(req);
+  if (!user) {
+    return res.status(401).json({ success: false, error: "Please sign in" });
+  }
+  req.customer = user;
+  next();
+};
 
 const requireAdmin = async (req, res, next) => {
   try {
@@ -951,7 +988,11 @@ app.post("/api/orders/confirm", async (req, res) => {
       });
     }
 
+    const signedIn = await readCustomer(req);
+
     const newOrder = await Order.create({
+      uid: signedIn?.uid || "",
+      email: signedIn?.email || "",
       customerName: String(customerName).trim(),
       phone: String(phone).replace(/[\s-]/g, ""),
       address: String(address).trim(),
@@ -1026,6 +1067,82 @@ app.post("/api/orders/track", async (req, res) => {
     res.json({ success: true, order: publicOrder(match) });
   } catch (error) {
     sendError(res, error, "Could not track order");
+  }
+});
+
+/* ---- গ্রাহকের অ্যাকাউন্ট (Google দিয়ে সাইন ইন) ---- */
+
+const publicCustomer = (customer) => ({
+  uid: customer.uid,
+  email: customer.email,
+  name: customer.name,
+  phone: customer.phone,
+  address: customer.address,
+});
+
+// প্রোফাইল আনা (প্রথমবার হলে নতুন অ্যাকাউন্ট তৈরি হয়)
+app.get("/api/customer/me", requireCustomer, async (req, res) => {
+  try {
+    const { uid, email, name } = req.customer;
+    const customer = await Customer.findOneAndUpdate(
+      { uid },
+      { $setOnInsert: { uid, email: email || "", name: name || "" } },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, customer: publicCustomer(customer) });
+  } catch (error) {
+    sendError(res, error, "Could not load account");
+  }
+});
+
+app.put("/api/customer/me", requireCustomer, async (req, res) => {
+  try {
+    const clean = (value, max) => String(value ?? "").trim().slice(0, max);
+    const customer = await Customer.findOneAndUpdate(
+      { uid: req.customer.uid },
+      {
+        $set: {
+          name: clean(req.body.name, 80),
+          phone: clean(req.body.phone, 20).replace(/[\s-]/g, ""),
+          address: clean(req.body.address, 300),
+          email: req.customer.email || "",
+        },
+      },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, customer: publicCustomer(customer) });
+  } catch (error) {
+    sendError(res, error, "Could not save account");
+  }
+});
+
+// অ্যাকাউন্টের সব অর্ডার (যে ফোন/ব্রাউজার থেকেই করা হোক)
+app.get("/api/customer/orders", requireCustomer, async (req, res) => {
+  try {
+    const orders = await Order.find({ uid: req.customer.uid })
+      .sort({ createdAt: -1 })
+      .limit(100);
+    res.json({ success: true, orders: orders.map(publicOrder) });
+  } catch (error) {
+    sendError(res, error, "Could not load orders");
+  }
+});
+
+// সাইন ইনের আগে এই ফোনে করা অর্ডারগুলো অ্যাকাউন্টে জুড়ে দেওয়া
+app.post("/api/customer/claim", requireCustomer, async (req, res) => {
+  try {
+    const ids = (Array.isArray(req.body.ids) ? req.body.ids : [])
+      .filter((id) => typeof id === "string" && validId(id))
+      .slice(0, 20);
+    if (ids.length) {
+      await Order.updateMany(
+        { _id: { $in: ids }, $or: [{ uid: "" }, { uid: { $exists: false } }] },
+        { $set: { uid: req.customer.uid, email: req.customer.email || "" } }
+      );
+    }
+    res.json({ success: true });
+  } catch (error) {
+    sendError(res, error, "Could not link orders");
   }
 });
 

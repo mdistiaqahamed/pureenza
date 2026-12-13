@@ -34,7 +34,9 @@ const formatDate = (value) => {
 
 const money = (value) => `৳${Number(value || 0).toLocaleString("en-US")}`;
 
-export default function MyOrders() {
+export default function MyOrders({ customer }) {
+  const uid = customer?.user?.uid;
+  const authFetch = customer?.authFetch;
   const [orders, setOrders] = useState(() => loadMyOrders());
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -70,6 +72,29 @@ export default function MyOrders() {
       cancelled = true;
     };
   }, []);
+
+  // সাইন ইন থাকলে অ্যাকাউন্টের সব অর্ডার আনি, আর এই ফোনের পুরনো অর্ডার অ্যাকাউন্টে জুড়ি
+  useEffect(() => {
+    if (!uid || !authFetch || !API_URL) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const local = loadMyOrders().map((order) => order.id);
+        if (local.length) {
+          await authFetch("/api/customer/claim", { method: "POST", body: JSON.stringify({ ids: local }) });
+        }
+        const data = await authFetch("/api/customer/orders");
+        if (cancelled || !data.success) return;
+        data.orders.forEach(saveMyOrder);
+        setOrders(loadMyOrders().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+      } catch {
+        /* আগের সংরক্ষিত তালিকাই থাকে */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [uid, authFetch]);
 
   const handleTrack = async (event) => {
     event.preventDefault();

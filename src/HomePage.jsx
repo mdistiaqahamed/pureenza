@@ -7,6 +7,7 @@ import CartDrawer from "./Components/CartDrawer";
 import CheckoutModal from "./Components/CheckoutModal";
 import CardsSection from "./Components/CardsSection";
 import useStoreProducts from "./useStoreProducts";
+import useCustomer from "./customerAuth";
 import DetailsModal from "./Components/DetailsModal";
 import WishlistModal from "./Components/WishlistModal";
 import AccountModal from "./Components/AccountModal";
@@ -345,6 +346,7 @@ export default function App() {
   const [wishlist, setWishlist] = useState([]);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const customer = useCustomer(isAccountOpen || isCheckoutOpen);
 
   useEffect(() => {
     try {
@@ -527,6 +529,11 @@ export default function App() {
               0
             )}
             onOrderPlaced={handleOrderPlaced}
+            customer={customer}
+            onOpenAccount={() => {
+              closeCheckout();
+              setIsAccountOpen(true);
+            }}
           />
 
           <DetailsModal
@@ -557,6 +564,7 @@ export default function App() {
           <AccountModal
             isOpen={isAccountOpen}
             onClose={() => setIsAccountOpen(false)}
+            customer={customer}
           />
 
           {/* =========================================

@@ -10,13 +10,14 @@ import {
   Leaf,
 } from "lucide-react";
 import MyOrders from "./MyOrders";
+import CustomerAccount from "./CustomerAccount";
 
 const WHATSAPP_NUMBER = "8801711773290";
 const SUPPORT_PHONE = "+8801711773290";
 const SUPPORT_EMAIL = "info.pureenza@gmail.com";
 const SUPPORT_ADDRESS = "বসুন্ধরা, ঢাকা, বাংলাদেশ";
 
-export default function AccountModal({ isOpen, onClose }) {
+export default function AccountModal({ isOpen, onClose, customer }) {
   if (!isOpen) return null;
 
   const openWhatsApp = (message) => {
@@ -292,12 +293,14 @@ export default function AccountModal({ isOpen, onClose }) {
         </div>
 
         <div className="pe-account-body">
-          <MyOrders />
+          <CustomerAccount customer={customer} />
+
+          <MyOrders customer={customer} />
 
           <div className="pe-account-note">
             <ShieldCheck size={16} />
             <span>
-              <strong>লগইন ছাড়াই অর্ডার করুন</strong> — ক্যাশ অন ডেলিভারিতে
+              <strong>অ্যাকাউন্ট ছাড়াও অর্ডার করা যায়</strong> — ক্যাশ অন ডেলিভারিতে
               পণ্য হাতে পেয়ে টাকা দিন। অর্ডারের অবস্থা উপরে দেখুন, আর
               সহায়তার জন্য সরাসরি যোগাযোগ করুন।
             </span>
