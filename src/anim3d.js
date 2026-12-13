@@ -1,6 +1,6 @@
 // anim3d.css-এর সঙ্গী: mouse tilt, ভাসমান পাতা, ব্যাগে উড়ে যাওয়া
 export default function startAnim3d(root) {
-  if (window.location.pathname.startsWith("/admin")) return;
+  if (/^\/(admin|account)/.test(window.location.pathname)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   /* ভাসমান পাতা: hero ও banner-এ */

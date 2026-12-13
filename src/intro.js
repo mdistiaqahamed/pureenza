@@ -1,6 +1,6 @@
 // পেজ খোলার সময় ছোট welcome animation। ক্লিক করলে সাথে সাথে সরে যায়।
 export default function startIntro() {
-  if (window.location.pathname.startsWith("/admin")) return;
+  if (/^\/(admin|account)/.test(window.location.pathname)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const intro = document.createElement("div");

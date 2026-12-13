@@ -14,7 +14,7 @@ const save = (key, value) => {
 };
 
 export default function startControls() {
-  if (window.location.pathname.startsWith("/admin")) return;
+  if (/^\/(admin|account)/.test(window.location.pathname)) return;
 
   const html = document.documentElement;
   let lang = read("peLang", "bn");

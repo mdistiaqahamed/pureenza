@@ -3,6 +3,7 @@ import HomePage from "./HomePage";
 
 const AdminGate = lazy(() => import("./Components/AdminGate"));
 const AdminDashboard = lazy(() => import("./Components/AdminDashboard"));
+const CustomerDashboard = lazy(() => import("./Components/CustomerDashboard"));
 const QuickProductManager = lazy(() => import("./Components/QuickProductManager"));
 
 function App() {
@@ -15,6 +16,15 @@ function App() {
         <AdminGate>
           <QuickProductManager />
         </AdminGate>
+      </Suspense>
+    );
+  }
+
+  // গ্রাহকের নিজের ড্যাশবোর্ড
+  if (currentPath === "/account") {
+    return (
+      <Suspense fallback={null}>
+        <CustomerDashboard />
       </Suspense>
     );
   }

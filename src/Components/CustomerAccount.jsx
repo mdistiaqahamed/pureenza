@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogOut, Save, CheckCircle } from "lucide-react";
+import { LogOut, Save, CheckCircle, LayoutDashboard } from "lucide-react";
 import { friendlyAuthError } from "../customerAuth";
 
 const GoogleLogo = () => (
@@ -76,6 +76,7 @@ export default function CustomerAccount({ customer }) {
         .pe-cacc-avatar { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; border: 2px solid #d7ac39; background: #0b2c1e; color: #ffe9ad; display: grid; place-items: center; font-weight: 800; font-size: 18px; object-fit: cover; }
         .pe-cacc-user b { display: block; color: #fff6df; font-size: 14px; }
         .pe-cacc-user small { color: rgba(255,246,223,.6); font-size: 11px; word-break: break-all; }
+        .pe-cacc-dash { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; min-height: 44px; border-radius: 12px; background: linear-gradient(110deg,#d4aa5a,#f1d99c,#d4aa5a); color: #3f2c0d; font-size: 13px; font-weight: 800; text-decoration: none; }
         .pe-cacc form { display: grid; gap: 9px; }
         .pe-cacc label { display: block; margin-bottom: 4px; color: #ffe9ad; font-size: 11px; font-weight: 700; }
         .pe-cacc input, .pe-cacc textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid rgba(241,217,156,.28); border-radius: 12px; background: rgba(3,20,13,.42); color: #fff6df; font: inherit; font-size: 13px; outline: none; }
@@ -112,6 +113,10 @@ export default function CustomerAccount({ customer }) {
               <small>{user.email}</small>
             </div>
           </div>
+
+          <a className="pe-cacc-dash" href="/account">
+            <LayoutDashboard size={16} /> আমার ড্যাশবোর্ড — অর্ডার ও ট্র্যাকিং দেখুন
+          </a>
 
           <form onSubmit={handleSave}>
             <div>
