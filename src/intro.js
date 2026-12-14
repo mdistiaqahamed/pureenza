@@ -6,7 +6,7 @@ export default function startIntro() {
   const intro = document.createElement("div");
   intro.className = "pe-intro";
   intro.setAttribute("aria-hidden", "true");
-  intro.innerHTML = '<img src="/pure-enza-golden-logo-transparent.png" alt="" /><strong>PURE Enza</strong><span>MART</span>';
+  intro.innerHTML = '<img src="/pure-enza-golden-logo-transparent.png" alt="" /><strong>PURE Enza</strong>';
 
   const done = () => {
     intro.remove();

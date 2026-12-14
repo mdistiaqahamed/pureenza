@@ -163,7 +163,7 @@ export default function CategoryManagement() {
         <div>
           <h2 className="text-2xl font-bold">Category Management</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Pure Enza Mart-এর Product Categories পরিচালনা করুন।
+            Pure Enza-এর Product Categories পরিচালনা করুন।
           </p>
         </div>
 

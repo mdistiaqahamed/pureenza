@@ -369,7 +369,7 @@ const requireAdmin = async (req, res, next) => {
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "Pure Enza Mart API is running",
+    message: "Pure Enza API is running",
   });
 });
 

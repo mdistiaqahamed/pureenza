@@ -1,4 +1,4 @@
-# Pure Enza Mart — https://pureenza.com
+# Pure Enza — https://pureenza.com
 User-agent: *
 Allow: /
 

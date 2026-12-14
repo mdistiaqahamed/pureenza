@@ -856,16 +856,6 @@ export default function Navbar({
                 <h1 className="font-serif text-[35px] sm:text-[45px] md:text-[49px] font-bold tracking-tight text-[#103D29] leading-none mt-1">
                   PURE Enza
                 </h1>
-
-                <div className="flex items-center gap-3 mt-1">
-                  <span className="w-12 sm:w-16 h-[2px] bg-[#B58B3B]" />
-
-                  <span className="text-xl sm:text-2xl font-bold tracking-[0.45em] text-[#B58B3B] pl-2">
-                    MART
-                  </span>
-
-                  <span className="w-12 sm:w-16 h-[2px] bg-[#B58B3B]" />
-                </div>
               </a>
             </div>
           </div>

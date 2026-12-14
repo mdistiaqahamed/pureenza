@@ -214,7 +214,7 @@ export default function CustomerDashboard() {
       <div className="cd-root">
         <DashStyle />
         <div className="cd-gate">
-          <img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza Mart" />
+          <img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza" />
           <h1>আমার অ্যাকাউন্ট</h1>
           <p>আপনার অর্ডার, ট্র্যাকিং ও ঠিকানা এক জায়গায় দেখতে Gmail দিয়ে সাইন ইন করুন।</p>
           {!ready && readHint() ? <div className="cd-loading"><span className="cd-spin" />যাচাই করা হচ্ছে…</div> : (
@@ -233,7 +233,7 @@ export default function CustomerDashboard() {
       <DashStyle />
 
       <aside className="cd-side">
-        <a href="/" className="cd-logo"><img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza Mart" /></a>
+        <a href="/" className="cd-logo"><img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza" /></a>
         <div className="cd-usercard">
           {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span>{(user.name || "?").charAt(0)}</span>}
           <div><b>{values.name || user.name || "স্বাগতম"}</b><small>{user.email}</small></div>
@@ -259,7 +259,7 @@ export default function CustomerDashboard() {
             <section className="cd-welcome">
               <div>
                 <h1>স্বাগতম, {firstName} 👋</h1>
-                <p>Pure Enza Mart-এ আপনাকে স্বাগতম। আপনার অর্ডারের সব খবর এখানেই।</p>
+                <p>Pure Enza-এ আপনাকে স্বাগতম। আপনার অর্ডারের সব খবর এখানেই।</p>
               </div>
               <a href="/#products" className="cd-gold">নতুন অর্ডার করুন</a>
             </section>

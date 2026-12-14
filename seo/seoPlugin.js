@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const SITE = "https://pureenza.com";
 const BUSINESS = {
-  name: "Pure Enza Mart",
+  name: "Pure Enza",
   phone: "+8801711773290",
   phoneDisplay: "+880 1711-773290",
   email: "info.pureenza@gmail.com",
@@ -39,15 +39,15 @@ function readProducts() {
 const FAQ = (products) => {
   const names = products.map((p) => p.name).join(", ");
   return [
-    ["Pure Enza Mart কী?", "Pure Enza Mart হলো বসুন্ধরা, ঢাকা ভিত্তিক একটি অনলাইন খাঁটি খাদ্যপণ্যের দোকান। এখানে চাল, সরিষার ও অলিভ তেল, ঘি, দুধ, দই, মসলা ও চা অনলাইনে অর্ডার করা যায়।"],
-    ["Pure Enza Mart-এ কোন কোন পণ্য পাওয়া যায়?", `বর্তমানে পাওয়া যায়: ${names}।`],
+    ["Pure Enza কী?", "Pure Enza হলো বসুন্ধরা, ঢাকা ভিত্তিক একটি অনলাইন খাঁটি খাদ্যপণ্যের দোকান। এখানে চাল, সরিষার ও অলিভ তেল, ঘি, দুধ, দই, মসলা ও চা অনলাইনে অর্ডার করা যায়।"],
+    ["Pure Enza-এ কোন কোন পণ্য পাওয়া যায়?", `বর্তমানে পাওয়া যায়: ${names}।`],
     ["কীভাবে অর্ডার করব?", `pureenza.com-এ পণ্য ব্যাগে যোগ করে চেকআউটে নাম, মোবাইল নম্বর ও ঠিকানা দিলেই অর্ডার হয়ে যায়। অ্যাকাউন্ট ছাড়াও অর্ডার করা যায়। চাইলে WhatsApp বা ফোনে ${BUSINESS.phoneDisplay} নম্বরেও অর্ডার করা যায়।`],
     ["ডেলিভারি চার্জ কত?", `ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।`],
     ["পেমেন্ট কীভাবে করব?", "ক্যাশ অন ডেলিভারি সুবিধা আছে, অর্থাৎ পণ্য হাতে পেয়ে টাকা দিতে পারবেন।"],
     ["অর্ডার করার পর কী হয়?", "অর্ডার করার পর আমাদের একজন প্রতিনিধি কিছুক্ষণের মধ্যে ফোন করে অর্ডার কনফার্ম করেন।"],
     ["আমার অর্ডারের অবস্থা কীভাবে দেখব?", "Gmail দিয়ে সাইন ইন করে আমার ড্যাশবোর্ডে অর্ডারের অবস্থা (অর্ডার পেয়েছি, প্রস্তুত হচ্ছে, পথে আছে, পৌঁছে গেছে) দেখা যায়। সাইন ইন ছাড়াও মোবাইল নম্বর ও অর্ডার নম্বর দিয়ে খুঁজে দেখা যায়।"],
     ["অ্যাকাউন্ট কীভাবে খুলব?", "আমার অ্যাকাউন্ট থেকে Google (Gmail) দিয়ে চালিয়ে যান চাপলেই এক ক্লিকে অ্যাকাউন্ট তৈরি হয়, আলাদা পাসওয়ার্ড লাগে না। ড্যাশবোর্ড থেকে চাইলে অ্যাকাউন্ট ডিলিটও করা যায়।"],
-    ["Pure Enza Mart-এর ঠিকানা ও যোগাযোগ কী?", `ঠিকানা: ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: ${BUSINESS.phoneDisplay}। ইমেইল: ${BUSINESS.email}। সহায়তা পাওয়া যায় সকাল ৯টা থেকে রাত ৯টা পর্যন্ত।`],
+    ["Pure Enza-এর ঠিকানা ও যোগাযোগ কী?", `ঠিকানা: ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: ${BUSINESS.phoneDisplay}। ইমেইল: ${BUSINESS.email}। সহায়তা পাওয়া যায় সকাল ৯টা থেকে রাত ৯টা পর্যন্ত।`],
   ];
 };
 
@@ -57,7 +57,7 @@ function buildJsonLd(products) {
     "@type": ["Organization", "GroceryStore"],
     "@id": `${SITE}/#business`,
     name: BUSINESS.name,
-    alternateName: ["Pure Enza", "পিওর এনজা মার্ট", "PURE Enza Mart"],
+    alternateName: ["PURE Enza", "পিওর এনজা", "পিউর এনজা", "Pure Enza Mart"],
     url: `${SITE}/`,
     logo: `${SITE}/pure-enza-golden-logo-transparent.png`,
     image: `${SITE}/og-image.jpg`,
@@ -80,7 +80,7 @@ function buildJsonLd(products) {
     url: `${SITE}/`, name: BUSINESS.name, inLanguage: "bn-BD", publisher: { "@id": `${SITE}/#business` },
   };
   const list = {
-    "@context": "https://schema.org", "@type": "ItemList", name: "Pure Enza Mart-এর পণ্য",
+    "@context": "https://schema.org", "@type": "ItemList", name: "Pure Enza-এর পণ্য",
     itemListElement: products.map((p, i) => ({
       "@type": "ListItem", position: i + 1,
       item: {
@@ -105,8 +105,8 @@ function buildPrerender(products) {
     `<li><img src="${esc(p.image)}" alt="${esc(p.name)} ${esc(p.weight)} — Pure Enza" width="120" height="120" loading="lazy"><strong>${esc(p.name)}</strong> — ${esc(p.weight)} — ৳${toBn(p.price)}${p.originalPrice ? ` (আগের দাম ৳${toBn(p.originalPrice)})` : ""}</li>`).join("");
   const faq = FAQ(products).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("");
   return `<div id="seo-prerender"><main>
-<h1>Pure Enza Mart — খাঁটি চাল, সরিষার তেল, ঘি, দুধ, দই, মসলা ও চা | ঢাকায় অনলাইন অর্ডার</h1>
-<p>Pure Enza Mart বসুন্ধরা, ঢাকা ভিত্তিক অনলাইন খাদ্যপণ্যের দোকান। বাছাইকৃত খাঁটি চাল, সরিষার তেল, অলিভ অয়েল, মহিষের দুধের ঘি, দুধ, বগুড়ার দই, কাশ্মীরি মরিচ ও হলুদের গুঁড়া এবং প্রিমিয়াম চা অর্ডার করুন। ক্যাশ অন ডেলিভারি, ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।</p>
+<h1>Pure Enza — খাঁটি চাল, সরিষার তেল, ঘি, দুধ, দই, মসলা ও চা | ঢাকায় অনলাইন অর্ডার</h1>
+<p>Pure Enza বসুন্ধরা, ঢাকা ভিত্তিক অনলাইন খাদ্যপণ্যের দোকান। বাছাইকৃত খাঁটি চাল, সরিষার তেল, অলিভ অয়েল, মহিষের দুধের ঘি, দুধ, বগুড়ার দই, কাশ্মীরি মরিচ ও হলুদের গুঁড়া এবং প্রিমিয়াম চা অর্ডার করুন। ক্যাশ অন ডেলিভারি, ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।</p>
 <h2>আমাদের পণ্যের সম্ভার</h2><ul>${items}</ul>
 <h2>সাধারণ প্রশ্ন ও উত্তর</h2>${faq}
 <h2>যোগাযোগ</h2><address>${BUSINESS.name}, ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: <a href="tel:${BUSINESS.phone}">${BUSINESS.phoneDisplay}</a>। ইমেইল: <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></address>
@@ -133,8 +133,8 @@ function buildLlms(products) {
   const lines = products.map((p) => `- ${p.name} (${p.weight}): ৳${p.price}`).join("\n");
   return `# ${BUSINESS.name} (Pure Enza)
 
-> Pure Enza Mart is an online store in Bashundhara, Dhaka, Bangladesh selling pure rice, mustard and olive oil, buffalo ghee, milk, yogurt (doi), spices and tea. Orders are placed on ${SITE}/ or by phone/WhatsApp. Cash on delivery is available.
-> পিওর এনজা মার্ট — বসুন্ধরা, ঢাকা ভিত্তিক খাঁটি খাদ্যপণ্যের অনলাইন দোকান।
+> Pure Enza is an online store in Bashundhara, Dhaka, Bangladesh selling pure rice, mustard and olive oil, buffalo ghee, milk, yogurt (doi), spices and tea. Orders are placed on ${SITE}/ or by phone/WhatsApp. Cash on delivery is available.
+> পিওর এনজা — বসুন্ধরা, ঢাকা ভিত্তিক খাঁটি খাদ্যপণ্যের অনলাইন দোকান।
 
 ## Key facts
 - Website: ${SITE}/

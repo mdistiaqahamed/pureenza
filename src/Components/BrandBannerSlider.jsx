@@ -212,7 +212,7 @@ export default function BrandBannerSlider() {
                 <span className="h-[2px] w-8 bg-[#B58B3B]" />
 
                 <span className="text-xs font-semibold tracking-widest text-[#A17B3B]">
-                  PURE ENZA MART
+                  PURE ENZA
                 </span>
               </div>
             </div>

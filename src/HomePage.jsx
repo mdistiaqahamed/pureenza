@@ -245,7 +245,7 @@ function BrandPhotoBanner() {
               <div className="mt-7 flex items-center justify-center gap-2 lg:justify-start">
                 <span className="h-[2px] w-8 bg-[#B58B3B]" />
                 <span className="text-xs font-bold tracking-widest text-[#A17B3B]">
-                  PURE ENZA MART
+                  PURE ENZA
                 </span>
               </div>
             </div>

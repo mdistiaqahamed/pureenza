@@ -83,16 +83,11 @@ const Footer = () => {
               <span className="font-serif text-[30px] font-bold leading-none tracking-wide text-[#103D29]">
                 PURE ENZA
               </span>
-              <span className="mt-1 flex items-center gap-3 text-sm font-bold tracking-[.38em] text-[#B58B3B]">
-                <span className="h-px w-8 bg-[#B58B3B]" />
-                MART
-                <span className="h-px w-8 bg-[#B58B3B]" />
-              </span>
             </a>
 
             <p className="mt-5 max-w-sm text-sm leading-7 text-[#756C5B]">
               প্রকৃতির বিশুদ্ধতা ও দেশীয় ঐতিহ্যের খাঁটি পণ্য আপনার কাছে
-              পৌঁছে দিতে Pure Enza Mart রয়েছে আপনার পাশে।
+              পৌঁছে দিতে Pure Enza রয়েছে আপনার পাশে।
             </p>
 
             <div className="mt-5 space-y-3">
@@ -141,7 +136,7 @@ const Footer = () => {
 
         <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
           <p className="text-center text-xs text-[#756C5B] sm:text-sm">
-            © {currentYear} Pure Enza Mart. সর্বস্বত্ব সংরক্ষিত।
+            © {currentYear} Pure Enza. সর্বস্বত্ব সংরক্ষিত।
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">

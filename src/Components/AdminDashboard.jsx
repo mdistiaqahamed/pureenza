@@ -972,10 +972,6 @@ export default function AdminDashboard() {
                 PURE ENZA
               </h2>
 
-              <p className="text-xs tracking-[5px] text-[#e9c66f]">
-                MART
-              </p>
-
               <span className="mt-4 inline-block rounded-md bg-[#d9ad4d] px-6 py-1 text-sm font-bold text-[#173a27]">
                 প্রশাসনিক প্যানেল
               </span>
@@ -1070,7 +1066,7 @@ export default function AdminDashboard() {
 
               <div>
                 <h1 className="text-lg font-extrabold text-[#173e2b] sm:text-xl">
-                  পিউর এনজা মার্ট
+                  পিউর এনজা
                 </h1>
 
                 <p className="hidden text-xs text-[#8b806c] sm:block">
@@ -1431,7 +1427,7 @@ export default function AdminDashboard() {
               </section>
 
               <footer className="pb-3 text-center text-xs text-[#998b72]">
-                © ২০২৬ পিউর এনজা মার্ট। সর্বস্বত্ব সংরক্ষিত।
+                © ২০২৬ পিউর এনজা। সর্বস্বত্ব সংরক্ষিত।
               </footer>
             </div>
 

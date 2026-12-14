@@ -278,7 +278,7 @@ export default function AccountModal({ isOpen, onClose, customer }) {
             </div>
             <div>
               <h2>আমার অ্যাকাউন্ট</h2>
-              <p>Pure Enza Mart পরিবার</p>
+              <p>Pure Enza পরিবার</p>
             </div>
           </div>
 
@@ -376,7 +376,7 @@ export default function AccountModal({ isOpen, onClose, customer }) {
           </div>
 
           <div className="pe-account-foot">
-            <Leaf size={13} /> Pure Enza Mart — প্রকৃতির বিশুদ্ধতা
+            <Leaf size={13} /> Pure Enza — প্রকৃতির বিশুদ্ধতা
           </div>
         </div>
       </div>

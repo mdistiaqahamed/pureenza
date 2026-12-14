@@ -138,7 +138,7 @@ export default function CustomerManagement() {
             Customer Management
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Pure Enza Mart-এর সকল গ্রাহকের তথ্য পরিচালনা করুন।
+            Pure Enza-এর সকল গ্রাহকের তথ্য পরিচালনা করুন।
           </p>
         </div>
 
