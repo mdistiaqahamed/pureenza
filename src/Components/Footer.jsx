@@ -139,6 +139,13 @@ const Footer = () => {
             © {currentYear} Pure Enza. সর্বস্বত্ব সংরক্ষিত।
           </p>
 
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-[#103D29] sm:text-sm">
+            <a href="/about/" className="hover:underline">আমাদের সম্পর্কে</a>
+            <a href="/guide/" className="hover:underline">কেনার গাইড</a>
+            <a href="/guide/khati-sorisha-tel-chenar-upay/" className="hover:underline">খাঁটি সরিষার তেল চেনার উপায়</a>
+            <a href="/guide/dhakay-online-khati-khabar-order/" className="hover:underline">অর্ডার করার নিয়ম</a>
+          </nav>
+
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <div className="flex items-center gap-2 text-xs font-medium text-[#103D29] sm:text-sm">
               <ShieldCheck size={20} className="text-[#98702F]" />

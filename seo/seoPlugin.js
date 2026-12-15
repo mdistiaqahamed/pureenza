@@ -1,6 +1,8 @@
 // SEO / GEO / AEO: বিল্ডের সময় স্বয়ংক্রিয়ভাবে structured data, প্রি-রেন্ডার করা টেক্সট, sitemap ও llms.txt তৈরি করে।
 // পণ্যের তালিকা সরাসরি src/Components/CardsSection.jsx থেকে পড়া হয়, তাই দাম বদলালে এখানে আলাদা করে কিছু করতে হয় না।
 import { readFileSync } from "node:fs";
+import { GUIDES } from "./guides.js";
+import { guidePage, guideIndexPage, aboutPage } from "./pages.js";
 
 const SITE = "https://pureenza.com";
 const BUSINESS = {
@@ -109,12 +111,15 @@ function buildPrerender(products) {
 <p>Pure Enza বসুন্ধরা, ঢাকা ভিত্তিক অনলাইন খাদ্যপণ্যের দোকান। বাছাইকৃত খাঁটি চাল, সরিষার তেল, অলিভ অয়েল, মহিষের দুধের ঘি, দুধ, বগুড়ার দই, কাশ্মীরি মরিচ ও হলুদের গুঁড়া এবং প্রিমিয়াম চা অর্ডার করুন। ক্যাশ অন ডেলিভারি, ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।</p>
 <h2>আমাদের পণ্যের সম্ভার</h2><ul>${items}</ul>
 <h2>সাধারণ প্রশ্ন ও উত্তর</h2>${faq}
+<h2>কেনার গাইড</h2><ul><li><a href="/about/">আমাদের সম্পর্কে</a></li>${GUIDES.map((g) => `<li><a href="/guide/${g.slug}/">${esc(g.title)}</a></li>`).join("")}</ul>
 <h2>যোগাযোগ</h2><address>${BUSINESS.name}, ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: <a href="tel:${BUSINESS.phone}">${BUSINESS.phoneDisplay}</a>। ইমেইল: <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></address>
 </main></div>`;
 }
 
 function buildSitemap(products) {
   const today = new Date().toISOString().slice(0, 10);
+  const extra = [["/about/", "0.7"], ["/guide/", "0.8"], ...GUIDES.map((g) => [`/guide/${g.slug}/`, "0.8"])]
+    .map(([u, pr]) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pr}</priority>\n  </url>`).join("\n");
   const images = products.map((p) => `    <image:image><image:loc>${SITE}${esc(p.image)}</image:loc><image:title>${esc(p.name)} ${esc(p.weight)}</image:title></image:image>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -125,6 +130,7 @@ function buildSitemap(products) {
     <priority>1.0</priority>
 ${images}
   </url>
+${extra}
 </urlset>
 `;
 }
@@ -158,6 +164,9 @@ ${lines}
 
 ## Pages
 - ${SITE}/ — storefront (all products, ordering)
+- ${SITE}/about/ — business fact sheet (address, phone, hours, delivery, payment, FAQ)
+- ${SITE}/guide/ — buying guides (Bangla)
+${GUIDES.map((g) => `- ${SITE}/guide/${g.slug}/ — ${g.title}`).join("\n")}
 `;
 }
 
@@ -179,6 +188,10 @@ export default function seoPlugin() {
       if (!products.length) return;
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: buildSitemap(products) });
       this.emitFile({ type: "asset", fileName: "llms.txt", source: buildLlms(products) });
+      const today = new Date().toISOString().slice(0, 10);
+      this.emitFile({ type: "asset", fileName: "guide/index.html", source: guideIndexPage(products, today) });
+      this.emitFile({ type: "asset", fileName: "about/index.html", source: aboutPage(products, today, FAQ(products)) });
+      for (const g of GUIDES) this.emitFile({ type: "asset", fileName: `guide/${g.slug}/index.html`, source: guidePage(g, products, today) });
     },
   };
 }
