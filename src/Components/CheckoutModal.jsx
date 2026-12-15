@@ -167,7 +167,7 @@ export default function CheckoutModal({
         resetForm();
         onOrderPlaced?.();
       } else {
-        setErrorMsg("অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
+        setErrorMsg(response.status === 409 && data.error ? data.error : "অর্ডার সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
       }
     } catch {
       // সার্ভারে সংযোগ না হলে WhatsApp-এ অর্ডার পাঠিয়ে দেওয়া হয়।

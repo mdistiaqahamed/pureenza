@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import { auth } from "./firebaseAdmin.js";
+import { loadBuiltinPrices } from "./catalogPrices.js";
 
 dotenv.config();
 
@@ -969,6 +970,60 @@ app.get("/api/admin/stock/history", requireAdmin, async (req, res) => {
 11. CUSTOMER ORDER CONFIRMATION API
 ========================================= */
 
+
+/* ---- অর্ডারের দাম সার্ভারে যাচাই ----
+   ব্রাউজার থেকে আসা দাম বিশ্বাস করা হয় না: প্রতিটি পণ্যের আসল দাম সার্ভার নিজে বের করে মেলায়।
+   বিল্ট-ইন পণ্য: কোডের তালিকা। পণ্য-ম্যানেজারে যোগ করা পণ্য: ডেটাবেস। */
+const BUILTIN_PRICES = loadBuiltinPrices();
+const ORDER_DELIVERY_CHARGE = 60;
+
+const priceCheckError = (message) => ({ error: message });
+
+async function verifyCartItems(cartItems) {
+  if (cartItems.length > 50) return priceCheckError("অর্ডারে অনেক বেশি পণ্য আছে।");
+
+  const verified = [];
+  let productsTotal = 0;
+
+  for (const item of cartItems) {
+    const quantity = Number(item?.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      return priceCheckError("পণ্যের পরিমাণ ঠিক নেই। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");
+    }
+
+    const id = String(item?.id ?? "");
+    let trusted = null;
+
+    if (id.startsWith("db-")) {
+      const dbId = id.slice(3);
+      if (!validId(dbId)) return priceCheckError("একটি পণ্য খুঁজে পাওয়া যায়নি। পেজ রিফ্রেশ করুন।");
+      const found = await Product.findById(dbId).select("name price");
+      if (!found) return priceCheckError("একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার অর্ডার করুন।");
+      trusted = { name: found.name, price: Number(found.price) };
+    } else if (BUILTIN_PRICES.size > 0) {
+      trusted = BUILTIN_PRICES.get(id) || null;
+      if (!trusted) return priceCheckError("একটি পণ্য খুঁজে পাওয়া যায়নি। পেজ রিফ্রেশ করুন।");
+    } else {
+      // দামের তালিকা লোড না হলে অর্ডার আটকানো হবে না (দোকান চালু থাকাটা জরুরি), শুধু সতর্কবার্তা থাকবে।
+      console.warn("Built-in price table empty — price check skipped for item", id);
+      trusted = { name: String(item?.name || ""), price: Number(item?.price) };
+    }
+
+    if (!Number.isFinite(trusted.price) || trusted.price < 0) {
+      return priceCheckError("পণ্যের দাম যাচাই করা যায়নি। আবার চেষ্টা করুন।");
+    }
+
+    if (Number(item?.price) !== trusted.price) {
+      return priceCheckError("পণ্যের দাম আপডেট হয়েছে। পেজ রিফ্রেশ করে আবার অর্ডার করুন।");
+    }
+
+    productsTotal += trusted.price * quantity;
+    verified.push({ id, name: trusted.name, quantity, price: trusted.price, weight: item?.weight, image: item?.image });
+  }
+
+  return { items: verified, productsTotal };
+}
+
 app.post("/api/orders/confirm", async (req, res) => {
   try {
     const { customerName, phone, address, cartItems, totalPrice } = req.body;
@@ -988,6 +1043,21 @@ app.post("/api/orders/confirm", async (req, res) => {
       });
     }
 
+    const checked = await verifyCartItems(cartItems);
+
+    if (checked.error) {
+      return res.status(409).json({ success: false, error: checked.error });
+    }
+
+    const expectedTotal = checked.productsTotal + ORDER_DELIVERY_CHARGE;
+
+    if (Number(totalPrice) !== expectedTotal) {
+      return res.status(409).json({
+        success: false,
+        error: "মোট দাম মেলেনি। পেজ রিফ্রেশ করে আবার অর্ডার করুন।",
+      });
+    }
+
     const signedIn = await readCustomer(req);
 
     const newOrder = await Order.create({
@@ -996,8 +1066,8 @@ app.post("/api/orders/confirm", async (req, res) => {
       customerName: String(customerName).trim(),
       phone: String(phone).replace(/[\s-]/g, ""),
       address: String(address).trim(),
-      cartItems,
-      totalPrice: Number(totalPrice),
+      cartItems: checked.items,
+      totalPrice: expectedTotal,
       status: "Confirmed",
       statusHistory: [
         {

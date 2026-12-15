@@ -1,0 +1,18 @@
+// সার্ভারে অর্ডারের দাম যাচাইয়ের জন্য: সাইটের ১২টি বিল্ট-ইন পণ্যের আসল দাম কোড থেকে পড়ে।
+// (src/Components/CardsSection.jsx-এর IMAGE_PRODUCTS তালিকা — দাম সেখানে বদলালে এখানেও নিজে থেকে বদলে যায়।)
+import { readFileSync } from "node:fs";
+
+export function loadBuiltinPrices() {
+  const map = new Map();
+  try {
+    const src = readFileSync(new URL("./src/Components/CardsSection.jsx", import.meta.url), "utf8");
+    const block = src.match(/const IMAGE_PRODUCTS = \[([\s\S]*?)\n\];/);
+    if (!block) return map;
+    const re = /\{\s*id:\s*(\d+),\s*name:\s*"([^"]+)",\s*category:\s*"([^"]+)",\s*image:\s*"([^"]+)",\s*weight:\s*"([^"]+)",\s*price:\s*(\d+)/g;
+    let m;
+    while ((m = re.exec(block[1]))) map.set(String(m[1]), { name: m[2], price: Number(m[6]) });
+  } catch (error) {
+    console.warn("Built-in price table could not be loaded:", error.message);
+  }
+  return map;
+}
