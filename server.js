@@ -1024,6 +1024,66 @@ async function verifyCartItems(cartItems) {
   return { items: verified, productsTotal };
 }
 
+
+/* ---- নতুন অর্ডার এলে Telegram গ্রুপে বার্তা ----
+   Render-এ TELEGRAM_BOT_TOKEN ও TELEGRAM_CHAT_ID সেট করা থাকলে চালু হয়; না থাকলে কিছুই করে না।
+   বার্তা পাঠাতে ব্যর্থ হলেও অর্ডার আটকায় না (অর্ডার আগেই সেভ হয়ে যায়)। */
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || "";
+
+const buildTelegramOrderText = (order) => {
+  const code = String(order._id).slice(-6).toUpperCase();
+  const lines = (order.cartItems || []).map(
+    (item) => `• ${item.name} × ${item.quantity} = ৳${Number(item.price) * Number(item.quantity)}`
+  );
+  const when = new Date(order.createdAt || Date.now()).toLocaleString("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour12: true,
+  });
+
+  return [
+    `🛒 নতুন অর্ডার #${code}`,
+    "",
+    `👤 ${order.customerName}`,
+    `📞 ${order.phone}`,
+    `📍 ${order.address}`,
+    "",
+    ...lines,
+    "",
+    `ডেলিভারি: ৳${ORDER_DELIVERY_CHARGE}`,
+    `💰 মোট: ৳${order.totalPrice} (ক্যাশ অন ডেলিভারি)`,
+    "",
+    `🕒 ${when}`,
+    "ফোন করে কনফার্ম করুন। অ্যাডমিন: https://pureenza.com/admin",
+  ].join("\n");
+};
+
+async function notifyTelegramOrder(order) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: buildTelegramOrderText(order),
+        disable_web_page_preview: true,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (!response.ok) {
+      console.warn("Telegram notify failed:", response.status, await response.text().catch(() => ""));
+    }
+  } catch (error) {
+    console.warn("Telegram notify error:", error.message);
+  }
+}
+
 app.post("/api/orders/confirm", async (req, res) => {
   try {
     const { customerName, phone, address, cartItems, totalPrice } = req.body;
@@ -1077,6 +1137,9 @@ app.post("/api/orders/confirm", async (req, res) => {
         },
       ],
     });
+
+    // অপেক্ষা না করে পাঠানো হয়, যাতে গ্রাহকের রিসিপ্ট দেরি না হয়
+    notifyTelegramOrder(newOrder);
 
     res.status(201).json({
       success: true,
