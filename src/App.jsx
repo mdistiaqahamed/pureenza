@@ -5,6 +5,7 @@ const AdminGate = lazy(() => import("./Components/AdminGate"));
 const AdminDashboard = lazy(() => import("./Components/AdminDashboard"));
 const CustomerDashboard = lazy(() => import("./Components/CustomerDashboard"));
 const QuickProductManager = lazy(() => import("./Components/QuickProductManager"));
+const FacebookManager = lazy(() => import("./Components/FacebookManager"));
 
 function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, "");
@@ -15,6 +16,17 @@ function App() {
       <Suspense fallback={null}>
         <AdminGate>
           <QuickProductManager />
+        </AdminGate>
+      </Suspense>
+    );
+  }
+
+  // ফেসবুক পেজ সহকারী: পোস্ট অনুমোদন, মেসেজ, সেটআপ
+  if (currentPath === "/admin/facebook") {
+    return (
+      <Suspense fallback={null}>
+        <AdminGate>
+          <FacebookManager />
         </AdminGate>
       </Suspense>
     );

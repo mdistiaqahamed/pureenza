@@ -2,7 +2,7 @@
 // পণ্যের তালিকা সরাসরি src/Components/CardsSection.jsx থেকে পড়া হয়, তাই দাম বদলালে এখানে আলাদা করে কিছু করতে হয় না।
 import { readFileSync } from "node:fs";
 import { GUIDES } from "./guides.js";
-import { guidePage, guideIndexPage, aboutPage } from "./pages.js";
+import { guidePage, guideIndexPage, aboutPage, privacyPage, dataDeletionPage } from "./pages.js";
 
 const SITE = "https://pureenza.com";
 const BUSINESS = {
@@ -118,7 +118,7 @@ function buildPrerender(products) {
 
 function buildSitemap(products) {
   const today = new Date().toISOString().slice(0, 10);
-  const extra = [["/about/", "0.7"], ["/guide/", "0.8"], ...GUIDES.map((g) => [`/guide/${g.slug}/`, "0.8"])]
+  const extra = [["/about/", "0.7"], ["/privacy/", "0.3"], ["/data-deletion/", "0.3"], ["/guide/", "0.8"], ...GUIDES.map((g) => [`/guide/${g.slug}/`, "0.8"])]
     .map(([u, pr]) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pr}</priority>\n  </url>`).join("\n");
   const images = products.map((p) => `    <image:image><image:loc>${SITE}${esc(p.image)}</image:loc><image:title>${esc(p.name)} ${esc(p.weight)}</image:title></image:image>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -191,6 +191,8 @@ export default function seoPlugin() {
       const today = new Date().toISOString().slice(0, 10);
       this.emitFile({ type: "asset", fileName: "guide/index.html", source: guideIndexPage(products, today) });
       this.emitFile({ type: "asset", fileName: "about/index.html", source: aboutPage(products, today, FAQ(products)) });
+      this.emitFile({ type: "asset", fileName: "privacy/index.html", source: privacyPage(products, today) });
+      this.emitFile({ type: "asset", fileName: "data-deletion/index.html", source: dataDeletionPage(products, today) });
       for (const g of GUIDES) this.emitFile({ type: "asset", fileName: `guide/${g.slug}/index.html`, source: guidePage(g, products, today) });
     },
   };

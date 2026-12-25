@@ -55,7 +55,7 @@ ${jsonld.map(json).join("\n")}
 <header><a class="brand" href="/"><img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza লোগো" width="34" height="34">Pure Enza</a><a class="shop" href="/">দোকানে যান</a></header>
 ${body}
 <footer><strong>Pure Enza</strong> — বসুন্ধরা, ঢাকা। ফোন ও WhatsApp: <a href="tel:+8801711773290">+880 1711-773290</a>। ইমেইল: <a href="mailto:info.pureenza@gmail.com">info.pureenza@gmail.com</a>। সময়: সকাল ৯টা – রাত ৯টা।<br>
-<a href="/">হোম</a> · <a href="/about/">আমাদের সম্পর্কে</a> · <a href="/guide/">কেনার গাইড</a></footer>
+<a href="/">হোম</a> · <a href="/about/">আমাদের সম্পর্কে</a> · <a href="/guide/">কেনার গাইড</a> · <a href="/privacy/">প্রাইভেসি পলিসি</a></footer>
 </body>
 </html>`;
 }
@@ -142,6 +142,50 @@ ${cta}</main>`;
   return shell({
     path, title: "Pure Enza সম্পর্কে — ঢাকার অনলাইন খাদ্যপণ্যের দোকান", description: "Pure Enza বসুন্ধরা, ঢাকা ভিত্তিক অনলাইন খাদ্যপণ্যের দোকান। ঠিকানা, ফোন, ডেলিভারি, পেমেন্ট ও পণ্যের তালিকা।", body, products, type: "website",
     jsonld: [{ "@context": "https://schema.org", "@type": "AboutPage", url: `https://pureenza.com${path}`, name: "Pure Enza সম্পর্কে", dateModified: today, inLanguage: "bn-BD", about: { "@id": "https://pureenza.com/#business" } }, faqLd(faq), crumbLd([["হোম", "/"], ["আমাদের সম্পর্কে", path]])],
+  });
+}
+
+export function privacyPage(products, today) {
+  const path = "/privacy/";
+  const body = `<main><nav class="crumb"><a href="/">হোম</a> › প্রাইভেসি পলিসি</nav>
+<h1>প্রাইভেসি পলিসি</h1>
+<p class="lead">Pure Enza (pureenza.com) আপনার ব্যক্তিগত তথ্যের গোপনীয়তাকে গুরুত্ব দেয়। এই পাতায় বলা আছে আমরা কোন তথ্য নিই, কেন নিই এবং কীভাবে মুছে ফেলা যায়। সর্বশেষ হালনাগাদ: ${today}।</p>
+<h2>আমরা কোন তথ্য সংগ্রহ করি</h2>
+<ul><li>অর্ডারের জন্য: নাম, ফোন নম্বর, ডেলিভারির ঠিকানা এবং অর্ডারের পণ্যের তালিকা।</li>
+<li>অ্যাকাউন্ট খুললে: ইমেইল ও নাম (Google/Firebase লগইনের মাধ্যমে)।</li>
+<li>আমাদের Facebook পেজের Messenger-এ মেসেজ করলে: আপনার মেসেজের লেখা এবং Facebook-এ দেখানো নাম।</li></ul>
+<h2>তথ্য কীভাবে ব্যবহার হয়</h2>
+<ul><li>শুধু আপনার অর্ডার নেওয়া, ডেলিভারি করা এবং প্রশ্নের উত্তর দেওয়ার কাজে।</li>
+<li>আমরা আপনার তথ্য বিক্রি করি না এবং বিজ্ঞাপনদাতাদের দিই না।</li></ul>
+<h2>Messenger-এ স্বয়ংক্রিয় (AI) সহকারী</h2>
+<p>আমাদের Facebook পেজের Messenger-এ একটি AI সহকারী পণ্য, দাম ও ডেলিভারি নিয়ে প্রশ্নের উত্তর দেয় এবং অর্ডার নিতে সাহায্য করে। উত্তর তৈরি করতে আপনার মেসেজের লেখা Anthropic-এর Claude AI সেবায় পাঠানো হয়। জটিল বিষয়ে আমাদের কর্মী নিজে উত্তর দেন। AI ভুল করতে পারে, তাই অর্ডার নিশ্চিত করার আগে নাম, ফোন ও ঠিকানা আপনাকে আবার দেখানো হয়।</p>
+<h2>তথ্য কতদিন থাকে</h2>
+<ul><li>Messenger কথোপকথনের রেকর্ড ৯০ দিন পর স্বয়ংক্রিয়ভাবে মুছে যায়।</li>
+<li>অর্ডারের তথ্য হিসাব ও ডেলিভারির প্রয়োজনে রাখা হয়।</li></ul>
+<h2>তথ্য নিরাপত্তা</h2>
+<p>আমরা তথ্য সুরক্ষিত ডেটাবেসে রাখি এবং শুধু অনুমোদিত ব্যক্তি অ্যাডমিন অংশে ঢুকতে পারেন। আপনার তথ্য মুছতে চাইলে <a href="/data-deletion/">তথ্য মুছে ফেলার নির্দেশনা</a> দেখুন।</p>
+<h2>যোগাযোগ</h2>
+<p>ইমেইল: <a href="mailto:info.pureenza@gmail.com">info.pureenza@gmail.com</a> · ফোন ও WhatsApp: +880 1711-773290 · ঠিকানা: বসুন্ধরা আবাসিক এলাকা, ঢাকা ১২২৯।</p></main>`;
+  return shell({
+    path, title: "প্রাইভেসি পলিসি", description: "Pure Enza কোন তথ্য সংগ্রহ করে, কীভাবে ব্যবহার করে, Messenger AI সহকারী ও তথ্য মুছে ফেলার নিয়ম।", body, products, type: "website",
+    jsonld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "প্রাইভেসি পলিসি", url: `https://pureenza.com${path}`, dateModified: today, inLanguage: "bn-BD" }, crumbLd([["হোম", "/"], ["প্রাইভেসি পলিসি", path]])],
+  });
+}
+
+export function dataDeletionPage(products, today) {
+  const path = "/data-deletion/";
+  const body = `<main><nav class="crumb"><a href="/">হোম</a> › তথ্য মুছে ফেলার নির্দেশনা</nav>
+<h1>আপনার তথ্য মুছে ফেলার নির্দেশনা</h1>
+<p class="lead">Pure Enza-র কাছে থাকা আপনার তথ্য (অর্ডারের নাম, ফোন, ঠিকানা, Messenger কথোপকথন, অ্যাকাউন্ট) মুছে ফেলতে চাইলে নিচের যেকোনো একটি উপায়ে জানান।</p>
+<h2>ধাপগুলো</h2>
+<ol><li>ইমেইল করুন <a href="mailto:info.pureenza@gmail.com">info.pureenza@gmail.com</a> ঠিকানায়। বিষয়ে লিখুন "তথ্য মুছুন" এবং যে ফোন নম্বর বা Facebook নাম দিয়ে যোগাযোগ করেছিলেন তা জানান।</li>
+<li>অথবা আমাদের Facebook পেজে Messenger-এ লিখুন "আমার তথ্য মুছে দিন"।</li>
+<li>অথবা WhatsApp করুন +880 1711-773290 নম্বরে।</li></ol>
+<p>আমরা যাচাই করে ৭ কর্মদিবসের মধ্যে আপনার Messenger কথোপকথন ও ব্যক্তিগত তথ্য মুছে দেব। হিসাবের জন্য আইনত রাখতে হয় এমন অর্ডার রেকর্ড ছাড়া বাকি সব মুছে যাবে।</p>
+<p>অ্যাকাউন্ট নিজে মুছতে চাইলে লগইন করে "আমার অ্যাকাউন্ট" পাতা থেকে অ্যাকাউন্ট ডিলিট করতে পারেন। আরও জানতে <a href="/privacy/">প্রাইভেসি পলিসি</a> দেখুন।</p></main>`;
+  return shell({
+    path, title: "তথ্য মুছে ফেলার নির্দেশনা", description: "Pure Enza-র কাছে থাকা আপনার ব্যক্তিগত তথ্য ও Messenger কথোপকথন মুছে ফেলার ধাপ।", body, products, type: "website",
+    jsonld: [{ "@context": "https://schema.org", "@type": "WebPage", name: "তথ্য মুছে ফেলার নির্দেশনা", url: `https://pureenza.com${path}`, dateModified: today, inLanguage: "bn-BD" }, crumbLd([["হোম", "/"], ["তথ্য মুছে ফেলা", path]])],
   });
 }
 

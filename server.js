@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { auth } from "./firebaseAdmin.js";
 import { loadBuiltinPrices } from "./catalogPrices.js";
+import { registerFacebookRoutes } from "./fb/routes.js";
 
 dotenv.config();
 
@@ -36,7 +37,15 @@ app.use(
 );
 
 
-app.use(express.json({ limit: "5mb" }));
+app.use(
+  express.json({
+    limit: "5mb",
+    // Facebook webhook-এর স্বাক্ষর যাচাইয়ের জন্য আসল বডি রেখে দেওয়া হয়
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 
 /* =========================================
 1. DATABASE CONNECTION
@@ -184,6 +193,9 @@ const orderSchema = new mongoose.Schema({
   },
   uid: { type: String, default: "", index: true },
   email: { type: String, default: "", trim: true },
+  // অর্ডার কোথা থেকে এল: site (ওয়েবসাইট) বা facebook (Messenger সহকারী)
+  source: { type: String, default: "site" },
+  fbPsid: { type: String, default: "" },
   statusHistory: [
     {
       status: String,
@@ -1042,7 +1054,7 @@ const buildTelegramOrderText = (order) => {
   });
 
   return [
-    `🛒 নতুন অর্ডার #${code}`,
+    `🛒 নতুন অর্ডার #${code}${order.source === "facebook" ? " (Facebook Messenger থেকে)" : ""}`,
     "",
     `👤 ${order.customerName}`,
     `📞 ${order.phone}`,
@@ -1058,7 +1070,7 @@ const buildTelegramOrderText = (order) => {
   ].join("\n");
 };
 
-async function notifyTelegramOrder(order) {
+async function sendTelegram(text) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
 
   try {
@@ -1069,7 +1081,7 @@ async function notifyTelegramOrder(order) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: TELEGRAM_CHAT_ID,
-        text: buildTelegramOrderText(order),
+        text,
         disable_web_page_preview: true,
       }),
       signal: controller.signal,
@@ -1083,6 +1095,8 @@ async function notifyTelegramOrder(order) {
     console.warn("Telegram notify error:", error.message);
   }
 }
+
+const notifyTelegramOrder = (order) => sendTelegram(buildTelegramOrderText(order));
 
 app.post("/api/orders/confirm", async (req, res) => {
   try {
@@ -1563,6 +1577,22 @@ app.get("/api/developer/wallet", requireAdmin, async (req, res) => {
   } catch (error) {
     sendError(res, error, "Could not load sales summary");
   }
+});
+
+/* =========================================
+14b. FACEBOOK পেজ সহকারী (Messenger AI + পোস্ট)
+========================================= */
+
+registerFacebookRoutes(app, {
+  mongoose,
+  requireAdmin,
+  Product,
+  Order,
+  verifyCartItems,
+  BUILTIN_PRICES,
+  ORDER_DELIVERY_CHARGE,
+  notifyTelegramOrder,
+  sendTelegram,
 });
 
 /* =========================================

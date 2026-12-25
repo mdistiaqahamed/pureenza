@@ -10,7 +10,7 @@ export function loadBuiltinPrices() {
     if (!block) return map;
     const re = /\{\s*id:\s*(\d+),\s*name:\s*"([^"]+)",\s*category:\s*"([^"]+)",\s*image:\s*"([^"]+)",\s*weight:\s*"([^"]+)",\s*price:\s*(\d+)/g;
     let m;
-    while ((m = re.exec(block[1]))) map.set(String(m[1]), { name: m[2], price: Number(m[6]) });
+    while ((m = re.exec(block[1]))) map.set(String(m[1]), { name: m[2], category: m[3], image: m[4], weight: m[5], price: Number(m[6]) });
   } catch (error) {
     console.warn("Built-in price table could not be loaded:", error.message);
   }
