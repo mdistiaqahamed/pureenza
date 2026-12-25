@@ -9,6 +9,8 @@ export const fbEnv = () => ({
   appSecret: process.env.FB_APP_SECRET || "",
   verifyToken: process.env.FB_VERIFY_TOKEN || "",
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",
+  geminiKey: process.env.GEMINI_API_KEY || "",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-flash-latest",
   model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
 });
 
@@ -131,9 +133,91 @@ export async function checkPageToken() {
 
 /* ---------- Claude ---------- */
 
+/* ---------- Gemini (ফ্রি বিকল্প): Anthropic-ফরম্যাটকে Gemini-তে বদলে আবার ফেরত আনে ---------- */
+
+// Gemini শুধু OpenAPI-র অংশবিশেষ বোঝে, তাই বাড়তি কী বাদ দিই
+const cleanSchema = (n) => {
+  if (Array.isArray(n)) return n.map(cleanSchema);
+  if (n && typeof n === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(n)) if (k !== "additionalProperties" && k !== "$schema") out[k] = cleanSchema(v);
+    return out;
+  }
+  return n;
+};
+
+export function toGeminiRequest({ system, messages, tools, max_tokens, temperature, tool_choice }) {
+  const names = new Map(); // tool_use id -> নাম
+  const contents = messages.map((m) => {
+    const blocks = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
+    const parts = [];
+    for (const b of blocks) {
+      if (b.type === "text") {
+        if (b.text) parts.push({ text: b.text });
+      } else if (b.type === "tool_use") {
+        names.set(b.id, b.name);
+        parts.push({ functionCall: { name: b.name, args: b.input || {} }, ...(b._sig ? { thoughtSignature: b._sig } : {}) });
+      } else if (b.type === "tool_result") {
+        let response;
+        try {
+          response = JSON.parse(b.content);
+        } catch {
+          response = { result: String(b.content) };
+        }
+        if (!response || typeof response !== "object" || Array.isArray(response)) response = { result: response };
+        parts.push({ functionResponse: { name: names.get(b.tool_use_id) || "tool", response } });
+      }
+    }
+    return { role: m.role === "assistant" ? "model" : "user", parts: parts.length ? parts : [{ text: " " }] };
+  });
+  return {
+    systemInstruction: { parts: [{ text: system }] },
+    contents,
+    generationConfig: { maxOutputTokens: max_tokens, temperature },
+    ...(tools
+      ? {
+          tools: [{ functionDeclarations: tools.map((t) => ({ name: t.name, description: t.description, parameters: cleanSchema(t.input_schema) })) }],
+          ...(tool_choice?.name ? { toolConfig: { functionCallingConfig: { mode: "ANY", allowedFunctionNames: [tool_choice.name] } } } : {}),
+        }
+      : {}),
+  };
+}
+
+export function fromGeminiResponse(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const content = [];
+  let n = 0;
+  for (const part of parts) {
+    if (part.functionCall) {
+      n += 1;
+      content.push({ type: "tool_use", id: `gem_${Date.now()}_${n}`, name: part.functionCall.name, input: part.functionCall.args || {}, ...(part.thoughtSignature ? { _sig: part.thoughtSignature } : {}) });
+    } else if (part.text && !part.thought) {
+      content.push({ type: "text", text: part.text });
+    }
+  }
+  if (content.length === 0) throw new Error(`Gemini খালি উত্তর দিয়েছে (${data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || "unknown"})`);
+  return { stop_reason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn", content };
+}
+
+async function callGemini(args) {
+  const { geminiKey, geminiModel } = fbEnv();
+  const res = await timedFetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
+    { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey }, body: JSON.stringify(toGeminiRequest(args)) },
+    45000
+  );
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(`Gemini API error ${res.status}: ${body?.error?.message || "unknown"}`);
+  }
+  return fromGeminiResponse(await res.json());
+}
+
 export async function callClaude({ system, messages, tools, max_tokens = 700, temperature = 0.3, tool_choice }) {
-  const { anthropicKey, model } = fbEnv();
-  if (!anthropicKey) throw new Error("ANTHROPIC_API_KEY সেট করা নেই");
+  const { anthropicKey, geminiKey, model } = fbEnv();
+  // Claude key থাকলে Claude, না থাকলে ফ্রি Gemini key দিয়ে চলে
+  if (!anthropicKey && geminiKey) return callGemini({ system, messages, tools, max_tokens, temperature, tool_choice });
+  if (!anthropicKey) throw new Error("ANTHROPIC_API_KEY বা GEMINI_API_KEY সেট করা নেই");
 
   const res = await timedFetch(
     "https://api.anthropic.com/v1/messages",

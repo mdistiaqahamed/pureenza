@@ -276,7 +276,7 @@ export default function FacebookManager() {
             {!status ? <p>লোড হচ্ছে…</p> : (
               <>
                 <ul className="space-y-1.5">
-                  {[["FB_PAGE_ACCESS_TOKEN", status.config.pageToken], ["FB_PAGE_ID", status.config.pageId], ["FB_APP_SECRET", status.config.appSecret], ["FB_VERIFY_TOKEN", status.config.verifyToken], ["ANTHROPIC_API_KEY", status.config.anthropicKey]].map(([k, v]) => (
+                  {[["FB_PAGE_ACCESS_TOKEN", status.config.pageToken], ["FB_PAGE_ID", status.config.pageId], ["FB_APP_SECRET", status.config.appSecret], ["FB_VERIFY_TOKEN", status.config.verifyToken], ["ANTHROPIC_API_KEY বা GEMINI_API_KEY (একটা হলেই চলে)", status.config.anthropicKey || status.config.geminiKey]].map(([k, v]) => (
                     <li key={k}>{v ? "✅" : "❌"} <code>{k}</code></li>
                   ))}
                 </ul>
