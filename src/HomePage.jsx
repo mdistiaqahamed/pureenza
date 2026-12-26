@@ -105,7 +105,7 @@ function GoldenWaveDivider() {
 
 const BRAND_BANNER_CATEGORIES = [
   {
-    name: "খাঁটি দেশি চাল",
+    name: "দেশি চাল",
     english: "PURE ENZA PREMIUM RICE",
     desc: "প্রতিদিনের খাবারে থাকুক বিশুদ্ধতার ছোঁয়া",
     images: [
@@ -122,7 +122,7 @@ const BRAND_BANNER_CATEGORIES = [
     images: ["/oil/musterdoil2.jpg", "/oil/oliveoil2.jpg"],
   },
   {
-    name: "বিশুদ্ধ দুধ",
+    name: "খাঁটি দুধ",
     english: "PURE ENZA MILK",
     desc: "প্রতিদিনের খাবারে পুষ্টির ছোঁয়া",
     images: ["/Milk/Milk.jpg"],

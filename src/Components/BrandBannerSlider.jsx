@@ -14,7 +14,7 @@ import {
 
 const categories = [
   {
-    name: "খাঁটি দেশি চাল",
+    name: "দেশি চাল",
     english: "PURE ENZA PREMIUM RICE",
     description: "প্রতিদিনের খাবারে থাকুক বিশুদ্ধতার ছোঁয়া",
     images: [
@@ -34,7 +34,7 @@ const categories = [
     ],
   },
   {
-    name: "বিশুদ্ধ দুধ",
+    name: "খাঁটি দুধ",
     english: "PURE ENZA MILK",
     description: "প্রতিদিনের খাবারে পুষ্টির ছোঁয়া",
     images: [
