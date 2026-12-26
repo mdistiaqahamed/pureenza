@@ -11,6 +11,8 @@ export const fbEnv = () => ({
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",
   geminiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-flash-latest",
+  // প্রধান মডেল ব্যস্ত বা না পাওয়া গেলে এই মডেলগুলো পরপর চেষ্টা হয় (কমা দিয়ে আলাদা)
+  geminiFallbacks: (process.env.GEMINI_FALLBACK_MODELS || "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean),
   model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
 });
 
@@ -200,30 +202,32 @@ export function fromGeminiResponse(data) {
 }
 
 async function callGemini(args) {
-  const { geminiKey, geminiModel } = fbEnv();
+  const { geminiKey, geminiModel, geminiFallbacks } = fbEnv();
   // thinking-মডেলে ভাবার টোকেনও সীমার ভেতরে ধরা হয়, তাই সীমা বাড়িয়ে দিই
   const body = JSON.stringify(toGeminiRequest({ ...args, max_tokens: Math.max(args.max_tokens || 0, 2048) }));
+  const models = [geminiModel, ...geminiFallbacks.filter((m) => m !== geminiModel)];
   let lastError;
-  // ফ্রি plan-এ মাঝে মাঝে ধীর/ব্যস্ত থাকে, তাই একবার আবার চেষ্টা করি
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  // প্রতিটি মডেলকে একবার চেষ্টা; ব্যস্ত/ধীর/না-পাওয়া গেলে পরের মডেল, শেষে প্রথমটায় আরেকবার
+  const order = [...models, models[0]];
+  for (let i = 0; i < order.length; i += 1) {
     try {
       const res = await timedFetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${order[i]}:generateContent`,
         { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey }, body },
-        30000
+        25000
       );
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        const e = new Error(`Gemini API error ${res.status}: ${err?.error?.message || "unknown"}`);
-        e.retryable = [429, 500, 503, 504].includes(res.status);
+        const e = new Error(`Gemini API error ${res.status} (${order[i]}): ${err?.error?.message || "unknown"}`);
+        e.retryable = [404, 429, 500, 503, 504].includes(res.status);
         throw e;
       }
       return fromGeminiResponse(await res.json());
     } catch (error) {
       lastError = error;
-      const retryable = error.retryable || error.name === "AbortError";
-      if (!retryable || attempt === 2) break;
-      await new Promise((r) => setTimeout(r, 1500));
+      if (!(error.retryable || error.name === "AbortError") || i === order.length - 1) break;
+      console.warn(`Gemini ${order[i]} ব্যর্থ (${error.message}), পরের মডেল চেষ্টা হচ্ছে`);
+      await new Promise((r) => setTimeout(r, 1200));
     }
   }
   throw lastError;
