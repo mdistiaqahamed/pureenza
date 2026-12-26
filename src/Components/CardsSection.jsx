@@ -585,31 +585,24 @@ export default function CardsSection({
         }
 
         .pe-buy-button {
-          border: 1px solid #a7792d;
-          background: linear-gradient(110deg, #d4aa5a, #f1d99c, #d4aa5a);
-          color: #513916;
-          box-shadow: 0 3px 9px rgba(151, 109, 42, .16);
+          border: 1px solid #103d29;
+          background: #103d29;
+          color: #fff;
         }
 
         .pe-buy-button:hover {
-          background: linear-gradient(110deg, #b88732, #d9b15f);
-          color: #fffaf0;
-          border-color: #8f6420;
-          box-shadow: 0 6px 15px rgba(151, 109, 42, .24);
+          background: #0b2c1e;
           transform: translateY(-1px);
         }
 
         .pe-cart-button {
-          border: 1px solid #c49a4b;
-          background: #103d29;
-          color: #ffe9ad;
-          box-shadow: 0 3px 9px rgba(16, 61, 41, .16);
+          border: 1.5px solid #103d29;
+          background: #fff;
+          color: #103d29;
         }
 
         .pe-cart-button:hover {
-          background: #18583b;
-          border-color: #d7ac39;
-          color: #fff8e8;
+          background: #f2f5f1;
           transform: translateY(-1px);
         }
 

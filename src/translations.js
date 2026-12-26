@@ -190,6 +190,7 @@ export default [
   ["সর্বমোট", "Grand total"],
   ["ক্যাশ অন ডেলিভারি সুবিধা", "Cash on delivery available"],
   ["অর্ডার সম্পন্ন করুন", "Complete order"],
+  ["অর্ডার করতে এগিয়ে যান", "Proceed to order"],
   ["অর্ডার কনফার্ম করুন", "Confirm your order"],
   ["আপনার ঠিকানা ও মোবাইল নম্বর দিন", "Enter your address and mobile number"],
   ["মোবাইল নম্বর", "Mobile number"],
