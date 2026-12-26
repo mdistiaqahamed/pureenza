@@ -4,7 +4,8 @@ import {
   CheckCircle2, Wallet, ChevronRight, Eye, ArrowLeft, Check, X, Save, Package,
   MessageCircle, Home, Trash2, AlertTriangle,
 } from "lucide-react";
-import useCustomer, { friendlyAuthError } from "../customerAuth";
+import useCustomer from "../customerAuth";
+import AuthForm from "./AuthForm";
 import { loadMyOrders } from "../myOrders";
 import { API_URL } from "../api";
 
@@ -66,7 +67,7 @@ function Timeline({ order }) {
 
 export default function CustomerDashboard() {
   const customer = useCustomer(true);
-  const { user, profile, setProfile, ready, signIn, signOut, authFetch } = customer;
+  const { user, profile, setProfile, ready, signOut, authFetch } = customer;
 
   const [tab, setTab] = useState(() => {
     const hash = window.location.hash.replace("#", "");
@@ -81,7 +82,6 @@ export default function CustomerDashboard() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState("");
-  const [authError, setAuthError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -153,11 +153,6 @@ export default function CustomerDashboard() {
     } catch { setSaved("error"); } finally { setSaving(false); }
   };
 
-  const handleSignIn = async () => {
-    setAuthError("");
-    try { await signIn(); } catch (err) { setAuthError(friendlyAuthError(err)); }
-  };
-
   const handleDelete = async () => {
     setDeleteBusy(true);
     setDeleteError("");
@@ -216,11 +211,10 @@ export default function CustomerDashboard() {
         <div className="cd-gate">
           <img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza" />
           <h1>আমার অ্যাকাউন্ট</h1>
-          <p>আপনার অর্ডার, ট্র্যাকিং ও ঠিকানা এক জায়গায় দেখতে Gmail দিয়ে সাইন ইন করুন।</p>
+          <p>আপনার অর্ডার, ট্র্যাকিং ও ঠিকানা এক জায়গায় দেখতে ফোন নম্বর বা Google দিয়ে লগইন করুন।</p>
           {!ready && readHint() ? <div className="cd-loading"><span className="cd-spin" />যাচাই করা হচ্ছে…</div> : (
-            <button type="button" className="cd-google" onClick={handleSignIn}>Google দিয়ে চালিয়ে যান</button>
+            <div style={{ textAlign: "left", marginTop: 14, width: "100%" }}><AuthForm customer={customer} /></div>
           )}
-          {authError && <p className="cd-err">{authError}</p>}
           <a href="/" className="cd-back"><ArrowLeft size={14} /> দোকানে ফিরে যান</a>
         </div>
       </div>
@@ -236,7 +230,7 @@ export default function CustomerDashboard() {
         <a href="/" className="cd-logo"><img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza" /></a>
         <div className="cd-usercard">
           {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span>{(user.name || "?").charAt(0)}</span>}
-          <div><b>{values.name || user.name || "স্বাগতম"}</b><small>{user.email}</small></div>
+          <div><b>{values.name || user.name || "স্বাগতম"}</b><small>{user.phone ? `0${user.phone.slice(3)}` : user.email}</small></div>
         </div>
         <nav>
           {MENU.map(({ id, label, icon: Icon }) => (
@@ -331,12 +325,12 @@ export default function CustomerDashboard() {
           <section className="cd-card">
             <div className="cd-profilehead">
               {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <span>{(user.name || "?").charAt(0)}</span>}
-              <div><b>{values.name || user.name}</b><small>{user.email}</small><em>Google অ্যাকাউন্ট দিয়ে সংযুক্ত</em></div>
+              <div><b>{values.name || user.name}</b><small>{user.phone ? `0${user.phone.slice(3)}` : user.email}</small><em>{user.phone ? "ফোন নম্বর দিয়ে লগইন" : "Google অ্যাকাউন্ট দিয়ে সংযুক্ত"}</em></div>
             </div>
             <form className="cd-form" onSubmit={(e) => save(e, "profile")}>
               <label>নাম<input type="text" required value={values.name} onChange={setField("name")} /></label>
               <label>মোবাইল নম্বর<input type="tel" value={values.phone} onChange={setField("phone")} placeholder="017XXXXXXXX" /></label>
-              <label>ইমেইল<input type="email" value={user.email} disabled /></label>
+              {user.email && <label>ইমেইল<input type="email" value={user.email} disabled /></label>}
               {saved === "profile" && <p className="cd-ok"><Check size={14} /> তথ্য সেভ হয়েছে</p>}
               {saved === "error" && <p className="cd-err">সেভ করা যায়নি। আবার চেষ্টা করুন।</p>}
               <button type="submit" className="cd-gold" disabled={saving}><Save size={15} /> {saving ? "সেভ হচ্ছে…" : "তথ্য সেভ করুন"}</button>

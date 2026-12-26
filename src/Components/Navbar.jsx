@@ -6,13 +6,13 @@ import {
   ArrowRight,
   Search,
   X,
-  ShoppingCart,
-  Headset,
+  ShoppingBag,
   Home,
   Grid2X2,
   Phone,
   Star,
   Heart,
+  Menu,
   UserRound,
 } from "lucide-react";
 
@@ -428,59 +428,6 @@ function ProductArt({ type }) {
   );
 }
 
-// ==========================================
-// VILLAGE DECORATION
-// ==========================================
-
-function VillageDecoration() {
-  return (
-    <svg viewBox="0 0 420 190" className="w-full h-full" fill="none">
-      <g
-        stroke="#C9A45D"
-        strokeWidth="1.7"
-        opacity=".55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M85 125 L165 65 L245 125 V175 H85 Z" />
-        <path d="M65 125 L165 48 L265 125" />
-        <path d="M110 100 V175 M220 100 V175" />
-        <path d="M145 175 V135 H185 V175" />
-        <path d="M45 175 V105" />
-        <path d="M45 110 Q5 95 22 65 Q45 75 45 105" />
-        <path d="M310 175 V100" />
-        <path d="M310 110 Q270 95 280 65 Q310 75 310 110" />
-        <path d="M10 180 Q210 155 410 180" />
-      </g>
-    </svg>
-  );
-}
-
-// ==========================================
-// BASKET DECORATION
-// ==========================================
-
-function BasketDecoration() {
-  return (
-    <svg viewBox="0 0 340 190" className="w-full h-full" fill="none">
-      <g
-        stroke="#C9A45D"
-        strokeWidth="1.7"
-        opacity=".55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M30 95 H175 L158 165 H48 Z" />
-        <path d="M45 95 Q100 5 160 95" />
-        <path d="M35 115 H168 M40 135 H163 M45 153 H158" />
-        <path d="M65 95 L60 165 M95 95 V165 M125 95 L130 165" />
-        <path d="M15 175 H330" />
-      </g>
-    </svg>
-  );
-}
-
-// category-র আসল ছবি (public/category)। যেটার ছবি নেই সেখানে আঁকা icon থাকে।
 const CATEGORY_PHOTOS = {
   rice: "/category-cut/rice.webp",
   oil: "/category-cut/oil.webp",
@@ -517,6 +464,8 @@ export default function Navbar({
   setSelectedCategory,
 }) {
   const [suggestOpen, setSuggestOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // এখন কোন অংশে আছি — উপরের menu-তে সেটা হাইলাইট হয়
   const [activeNav, setActiveNav] = useState("#home");
@@ -653,78 +602,124 @@ export default function Navbar({
         }
       `}</style>
 
-      {/* TOP SEARCH BAR (সবার উপরে) — compact premium */}
-      <div className="relative z-[95] bg-gradient-to-b from-[#FFFDF7] to-[#F8F0DF] border-b border-[#D9B96A]/70 shadow-[0_8px_22px_-14px_rgba(120,85,25,0.35)]">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C99B3C] to-transparent" />
-
-        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-2 sm:py-2.5">
-          <div className="grid grid-cols-[1fr_auto] md:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5">
-            {/* সহায়তা — premium */}
-            <a
-              href="tel:+8801711773290"
-              className="group hidden md:flex shrink-0 items-center gap-2.5 rounded-full border border-[#E2CD9C] bg-gradient-to-b from-white to-[#F8EED8] py-1 pl-1 pr-4 shadow-[0_8px_18px_-12px_rgba(120,85,25,0.6)] transition hover:-translate-y-0.5 hover:border-[#B58B3B]"
+      {/* HEADER — OHSOGO স্টাইল: বাঁয়ে মেনু, মাঝে লোগো, ডানে সার্চ ও ব্যাগ */}
+      <header className="sticky top-0 z-[95] w-full border-b border-[#ECE8DC] bg-white/95 backdrop-blur">
+        <div className="relative mx-auto flex h-14 sm:h-[68px] max-w-[1400px] items-center justify-between px-2 sm:px-6">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="মেনু খুলুন"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
             >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#D7AC39]/80 bg-gradient-to-b from-[#1B5A3D] to-[#103D29] shadow-[0_6px_12px_-6px_rgba(16,61,41,0.8)]">
-                <Headset className="h-[17px] w-[17px] text-[#F2D48A]" />
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#FFFDF7] bg-[#2E9B5F]" />
-              </span>
-              <span className="flex flex-col leading-[1.25]">
-                <span className="text-[12px] font-semibold text-[#A17B3B]">সহায়তা</span>
-                <span className="text-[13px] font-bold text-[#103D29] tabular-nums">+880 1711-773290</span>
-              </span>
-            </a>
+              <Menu className="h-6 w-6" />
+            </button>
 
+            {/* বাংলা / English (controls.js এখানে বসায়) */}
+            <div className="pe-lang-slot flex items-center" />
+          </div>
+
+          <a
+            href="#home"
+            aria-label="Pure Enza হোম"
+            className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2"
+          >
+            <img
+              src="/pure-enza-golden-logo-transparent.png"
+              alt=""
+              className="h-7 w-auto sm:h-10 object-contain"
+            />
+            <span className="font-serif text-[18px] sm:text-[28px] font-bold leading-none tracking-tight text-[#103D29]">
+              PURE Enza
+            </span>
+          </a>
+
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((open) => !open)}
+              aria-label="পণ্য খুঁজুন"
+              aria-expanded={searchOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+            >
+              {searchOpen ? <X className="h-[22px] w-[22px]" /> : <Search className="h-[22px] w-[22px]" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              aria-label="আমার অ্যাকাউন্ট"
+              className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+            >
+              <UserRound className="h-[22px] w-[22px]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label="ব্যাগ"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+            >
+              <ShoppingBag className="h-[22px] w-[22px]" />
+              <span
+                key={cartCount}
+                className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#103D29] px-1 text-[10px] font-bold text-white"
+              >
+                {cartCount}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* সার্চ — আইকনে চাপলে নামে */}
+        {searchOpen && (
+          <div className="border-t border-[#ECE8DC] bg-white px-3 pb-3 pt-2 sm:px-6">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                setSearchOpen(false);
                 goToProducts();
               }}
-              className="relative w-full min-w-0 max-w-[620px] mx-auto"
+              className="relative mx-auto w-full max-w-[640px]"
             >
-              <div className="rounded-full p-[1.5px] bg-gradient-to-r from-[#EBD08E] via-[#B58B3B] to-[#EBD08E] shadow-[0_8px_20px_-10px_rgba(150,105,30,0.55)]">
-                <div className="flex items-center rounded-full bg-[#FFFDF8] pl-2 pr-1 py-1">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#FFF6DC] to-[#F1DDA8] border border-[#E2C57C]/70">
-                    <Search className="w-3.5 h-3.5 text-[#8A6420]" />
-                  </span>
-
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery?.(e.target.value);
-                      setSuggestOpen(true);
-                    }}
-                    onFocus={() => setSuggestOpen(true)}
-                    onBlur={() => setTimeout(() => setSuggestOpen(false), 150)}
-                    autoComplete="off"
-                    placeholder="পণ্য খুঁজুন..."
-                    className="flex-1 min-w-0 outline-none bg-transparent px-2.5 py-1.5 text-[13px] sm:text-sm font-medium text-[#14261E] placeholder:text-[#A8956A]"
-                  />
-
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery?.("")}
-                      aria-label="Clear search"
-                      className="mr-1 p-1 rounded-full text-[#9A8556] hover:bg-[#F3E7C8] hover:text-[#B51E16] transition-colors"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-
+              <div className="flex items-center rounded-full border border-[#D9DED7] bg-[#F7F8F5] pl-4 pr-1.5 focus-within:border-[#103D29] focus-within:bg-white">
+                <Search className="h-4 w-4 shrink-0 text-[#6b7a70]" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery?.(e.target.value);
+                    setSuggestOpen(true);
+                  }}
+                  onFocus={() => setSuggestOpen(true)}
+                  onBlur={() => setTimeout(() => setSuggestOpen(false), 150)}
+                  autoComplete="off"
+                  placeholder="পণ্য খুঁজুন..."
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm font-medium text-[#14261E] outline-none placeholder:text-[#8a958d]"
+                />
+                {searchQuery && (
                   <button
-                    type="submit"
-                    className="shrink-0 rounded-full border border-[#E6C672] bg-gradient-to-r from-[#D3A645] via-[#B98A2C] to-[#98691D] px-4 sm:px-5 py-1.5 text-[11px] sm:text-xs font-bold tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_-5px_rgba(120,80,15,0.7)] transition hover:brightness-110"
+                    type="button"
+                    onClick={() => setSearchQuery?.("")}
+                    aria-label="মুছুন"
+                    className="mr-1 rounded-full p-1.5 text-[#6b7a70] hover:bg-[#E9EDE8]"
                   >
-                    খুঁজুন
+                    <X className="h-4 w-4" />
                   </button>
-                </div>
+                )}
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-full bg-[#103D29] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0b2c1e]"
+                >
+                  খুঁজুন
+                </button>
               </div>
 
               {/* লাইভ সাজেশন — Banglish / বানান ভুল / সম্পর্কিত শব্দেও কাজ করে */}
               {suggestOpen && suggestions && (
                 <div
-                  className="absolute left-0 right-0 top-full z-[120] mt-2 overflow-hidden rounded-2xl border border-[#E2CD9C] bg-[#FFFDF8] shadow-[0_18px_40px_-14px_rgba(80,55,15,0.5)]"
+                  className="absolute left-0 right-0 top-full z-[120] mt-2 overflow-hidden rounded-2xl border border-[#E3E8E1] bg-white shadow-[0_18px_40px_-16px_rgba(16,61,41,0.35)]"
                   onMouseDown={(e) => e.preventDefault()}
                 >
                   {suggestions.length > 0 ? (
@@ -736,179 +731,147 @@ export default function Navbar({
                               type="button"
                               onClick={() => {
                                 setSearchQuery?.(product.name);
+                                setSearchOpen(false);
                                 goToProducts();
                               }}
-                              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#F8EED8]"
+                              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#F2F5F1]"
                             >
                               <img
                                 src={product.image}
                                 alt=""
-                                className="h-10 w-10 shrink-0 rounded-lg border border-[#E5D2A8] object-cover"
+                                className="h-10 w-10 shrink-0 rounded-lg border border-[#E3E8E1] object-cover"
                               />
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-bold text-[#103D29]">
-                                  {product.name}
-                                </span>
-                                <span className="block text-[11px] font-medium text-[#A17B3B]">
-                                  {product.weight}
-                                </span>
+                                <span className="block truncate text-sm font-bold text-[#103D29]">{product.name}</span>
+                                <span className="block text-[11px] font-medium text-[#6b7a70]">{product.weight}</span>
                               </span>
-                              <ArrowRight className="h-4 w-4 shrink-0 text-[#B58B3B]" />
+                              <ArrowRight className="h-4 w-4 shrink-0 text-[#6b7a70]" />
                             </button>
                           </li>
                         ))}
                       </ul>
                       <button
                         type="button"
-                        onClick={goToProducts}
-                        className="w-full border-t border-[#EADBB6] bg-[#FBF3DC] px-3 py-2 text-xs font-bold text-[#8A6420] hover:bg-[#F6E9C6]"
+                        onClick={() => {
+                          setSearchOpen(false);
+                          goToProducts();
+                        }}
+                        className="w-full border-t border-[#ECEFEA] bg-[#F7F8F5] px-3 py-2 text-xs font-bold text-[#103D29] hover:bg-[#EEF2EC]"
                       >
                         সব ফলাফল দেখুন ({suggestions.length})
                       </button>
                     </>
                   ) : (
-                    <div className="px-4 py-4 text-center text-sm text-[#786644]">
+                    <div className="px-4 py-4 text-center text-sm text-[#6b7a70]">
                       কোনো পণ্য পাওয়া যায়নি। অন্য নামে চেষ্টা করুন, যেমন: chal, tel, morich, holud, ghee
                     </div>
                   )}
                 </div>
               )}
             </form>
+          </div>
+        )}
+      </header>
 
-            <div className="flex items-center gap-2 sm:gap-3.5">
+      {/* মেনু ড্রয়ার (বাঁ দিক থেকে) */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-[130]" role="dialog" aria-modal="true" aria-label="মেনু">
+          <button
+            type="button"
+            aria-label="মেনু বন্ধ করুন"
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-black/45"
+          />
+          <aside className="absolute left-0 top-0 flex h-full w-[84%] max-w-[320px] flex-col overflow-y-auto bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#ECE8DC] px-4 py-3">
+              <span className="font-serif text-xl font-bold text-[#103D29]">PURE Enza</span>
               <button
                 type="button"
-                onClick={onOpenAccount}
-                className="group flex flex-col items-center gap-0.5 text-[#103D29]"
-                aria-label="আমার অ্যাকাউন্ট"
+                onClick={() => setMenuOpen(false)}
+                aria-label="বন্ধ করুন"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#103D29] hover:bg-[#F2F5F1]"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2C47E] bg-gradient-to-b from-[#FFF8E3] to-[#F5E3B0] shadow-[0_5px_12px_-8px_rgba(120,85,25,0.6)] transition group-hover:-translate-y-0.5 group-hover:border-[#B58B3B]">
-                  <UserRound className="h-4 w-4 text-[#8A5A18]" />
-                </span>
-                <span className="hidden text-[10px] font-semibold sm:block">অ্যাকাউন্ট</span>
+                <X className="h-5 w-5" />
               </button>
-
-              <button
-                type="button"
-                onClick={onOpenWishlist}
-                className="group relative flex flex-col items-center gap-0.5 text-[#103D29]"
-                aria-label="পছন্দের তালিকা"
-              >
-                <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#E2C47E] bg-gradient-to-b from-[#FFF8E3] to-[#F5E3B0] shadow-[0_5px_12px_-8px_rgba(120,85,25,0.6)] transition group-hover:-translate-y-0.5 group-hover:border-[#B58B3B]">
-                  <Heart className="h-4 w-4 text-[#8A5A18]" />
-                  {wishlistCount > 0 && (
-                    <span
-                      key={wishlistCount}
-                      className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-[#FFFDF7] bg-[#B51E16] px-1 text-[9px] font-bold text-white"
-                    >
-                      {wishlistCount}
-                    </span>
-                  )}
-                </span>
-                <span className="hidden text-[10px] font-semibold sm:block">পছন্দের তালিকা</span>
-              </button>
-
-              <button type="button" onClick={onOpenCart} className="group relative flex flex-col items-center gap-0.5 text-[#103D29]">
-                <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#103D29] bg-gradient-to-b from-[#1B5A3D] to-[#103D29] shadow-[0_6px_12px_-6px_rgba(16,61,41,0.8)] transition group-hover:-translate-y-0.5">
-                  <ShoppingCart className="w-4 h-4 text-[#F2D48A]" />
-                  <span
-                    key={cartCount}
-                    className="absolute -top-1.5 -right-1.5 bg-[#B51E16] text-white rounded-full min-w-[16px] h-4 px-1 text-[9px] flex items-center justify-center font-bold border-2 border-[#FFFDF7]"
-                  >
-                    {cartCount}
-                  </span>
-                </span>
-                <span className="text-[10px] font-semibold">ব্যাগ</span>
-              </button>
-
-              <span className="hidden sm:block h-8 w-px bg-gradient-to-b from-transparent via-[#CDAE6A] to-transparent" />
-
-              {/* বাংলা / English (controls.js এখানে বসায়) */}
-              <div className="pe-lang-slot flex items-center" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* STICKY BRAND HEADER */}
-      <div className="sticky top-0 z-[90] w-full bg-[#FBF8F0] shadow-[0_4px_18px_rgba(20,38,30,0.09)]">
-        <div className="relative max-w-[1600px] mx-auto px-4 sm:px-8">
-          <div className="relative h-[155px] sm:h-[180px] flex justify-center items-center">
-            <div className="hidden lg:block absolute left-0 top-1/2 -translate-y-1/2 w-[29%] h-[135px] pointer-events-none">
-              <VillageDecoration />
             </div>
 
-            <div className="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-[23%] h-[125px] pointer-events-none">
-              <BasketDecoration />
-            </div>
-
-            <div className="relative z-10 flex flex-col items-center">
-              <a
-                href="#home"
-                className="pe-brand-link flex flex-col items-center text-center"
-              >
-                <img
-                  src="/pure-enza-golden-logo-transparent.png"
-                  alt="PURE Enza Logo"
-                  className="w-[52px] h-[65px] sm:w-[65px] sm:h-[78px] object-contain drop-shadow-[0_5px_5px_rgba(181,139,59,0.18)]"
-                />
-
-                <h1 className="font-serif text-[35px] sm:text-[45px] md:text-[49px] font-bold tracking-tight text-[#103D29] leading-none mt-1">
-                  PURE Enza
-                </h1>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* TOP MENU (ডেস্কটপ/ট্যাবলেট) — সোনালি premium */}
-        <nav
-          aria-label="Main menu"
-          className="pe-topnav hidden md:block border-t-2 border-[#D9B25A] bg-gradient-to-b from-[#FFFDF8] to-[#FBF1DB] shadow-[0_10px_18px_-14px_rgba(120,85,25,0.55)]"
-        >
-          <ul className="max-w-[1200px] mx-auto flex items-center justify-center px-4 py-2.5">
-            {navItems.map((item, index) => {
-              const Icon = item.icon;
-              const active = activeNav === item.href;
-
-              return (
-                <li key={item.name} className="flex items-center">
-                  {index > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="mx-3 lg:mx-5 block h-[7px] w-[7px] rotate-45 bg-gradient-to-br from-[#E8C879] to-[#C79A3A]"
-                    />
-                  )}
-
+            <nav aria-label="Main menu" className="px-2 py-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeNav === item.href;
+                return (
                   <a
+                    key={item.name}
                     href={item.href}
+                    onClick={() => setMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`group flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 whitespace-nowrap text-[14px] lg:text-[15.5px] font-bold transition-all duration-300 ${
-                      active
-                        ? "pr-6 border-[#E9C97A] bg-gradient-to-b from-[#D9AF4B] to-[#A36C1F] text-white shadow-[0_12px_18px_-10px_rgba(138,90,24,0.85)]"
-                        : "pr-1.5 border-transparent text-[#0F4A2E] hover:-translate-y-0.5 hover:text-[#8A5A18]"
+                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold transition ${
+                      active ? "bg-[#103D29] text-white" : "text-[#14261E] hover:bg-[#F2F5F1]"
                     }`}
                   >
-                    <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-                        active
-                          ? "border-white/70 bg-white shadow-[0_3px_8px_-3px_rgba(90,55,10,0.6)]"
-                          : "border-[#E2C47E] bg-gradient-to-b from-[#FFF8E3] to-[#F5E3B0] group-hover:border-[#B98A2E]"
-                      }`}
-                    >
-                      <Icon className="h-[18px] w-[18px] text-[#8A5A18]" />
-                    </span>
+                    <Icon className="h-5 w-5" />
                     {item.name}
                   </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
+                );
+              })}
+            </nav>
+
+            <div className="border-t border-[#ECE8DC] px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-widest text-[#6b7a70]">
+              পণ্যের ধরন
+            </div>
+            <div className="grid grid-cols-2 gap-2 px-3 py-2">
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleCategoryClick(category.id);
+                  }}
+                  className="rounded-xl border border-[#E3E8E1] px-3 py-2.5 text-left text-sm font-bold text-[#103D29] transition hover:border-[#103D29] hover:bg-[#F2F5F1]"
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-auto space-y-1 border-t border-[#ECE8DC] px-2 py-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAccount?.();
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+              >
+                <UserRound className="h-5 w-5" /> লগইন / আমার অ্যাকাউন্ট
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenWishlist?.();
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+              >
+                <Heart className="h-5 w-5" /> পছন্দের তালিকা
+                {wishlistCount > 0 && (
+                  <span className="ml-auto rounded-full bg-[#103D29] px-2 py-0.5 text-[11px] text-white">{wishlistCount}</span>
+                )}
+              </button>
+              <a
+                href="tel:+8801711773290"
+                className="flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+              >
+                <Phone className="h-5 w-5" /> +880 1711-773290
+              </a>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* COMPACT 3D CATEGORY MENU */}
-      <section className="relative z-30 bg-gradient-to-b from-[#FFFDF7] via-[#FBF5E9] to-[#F8F0DF] border-y border-[#DCCBA8]/70">
+      <section className="relative z-30 bg-[#FAFAF6] border-b border-[#ECE8DC]">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 sm:py-3">
           <div className="text-center mb-2 sm:mb-3">
             <div className="inline-flex items-center gap-3">
@@ -964,7 +927,7 @@ export default function Navbar({
       </section>
 
       {/* BOTTOM NAVIGATION (আগের মতোই নিচে ফিক্সড) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-[#FBF8F0]/95 backdrop-blur-md border-t border-[#DCCBA8]/50 shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-[#ECE8DC] shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
         <div className="max-w-[1600px] mx-auto px-2 sm:px-5 py-2">
           <nav className="flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto">
             {navItems.map((item) => {

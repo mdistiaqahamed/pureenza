@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   CheckCircle,
   X,
-  ShoppingBag,
   ShieldCheck,
   MessageCircle,
   Truck,
@@ -180,308 +179,56 @@ export default function CheckoutModal({
   return (
     <div className="pe-checkout-backdrop" onClick={placed ? finishAndClose : onClose}>
       <style>{`
-        .pe-checkout-backdrop {
-          position: fixed;
-          inset: 0;
-          z-index: 120;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 14px;
-          background: rgba(3, 20, 13, .78);
-          backdrop-filter: blur(9px);
-          animation: peCheckoutFade .25s ease both;
-        }
+        .pe-checkout-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10,25,18,.55); animation: peCheckoutFade .2s ease both; }
+        .pe-checkout-card { position: relative; width: 100%; max-width: 480px; max-height: 94vh; overflow-y: auto; border-radius: 22px; background: #fff; color: #14261e; box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); animation: peCheckoutPop .3s cubic-bezier(.22,1,.36,1) both; }
+        .pe-checkout-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px; }
+        .pe-checkout-head h2 { margin: 0; color: #103d29; font-size: 20px; font-weight: 800; }
+        .pe-checkout-head p { margin: 3px 0 0; color: #6b7a70; font-size: 12px; }
+        .pe-checkout-close { width: 38px; height: 38px; display: grid; place-items: center; flex-shrink: 0; border: 0; border-radius: 50%; background: #eef2ec; color: #103d29; cursor: pointer; }
+        .pe-checkout-close:hover { background: #e1e8df; }
+        .pe-checkout-body { padding: 0 20px 22px; }
 
-        .pe-checkout-card {
-          position: relative;
-          width: 100%;
-          max-width: 520px;
-          max-height: 92vh;
-          overflow-y: auto;
-          border: 1px solid #c9a04e;
-          border-radius: 26px;
-          background:
-            radial-gradient(circle at 90% 5%, rgba(201, 160, 78, .18), transparent 35%),
-            linear-gradient(155deg, #0d3826 0%, #092b1c 60%, #061e14 100%);
-          box-shadow: 0 36px 90px -18px rgba(0, 0, 0, .85);
-          animation: peCheckoutPop .38s cubic-bezier(.22, 1, .36, 1) both;
-          scrollbar-width: thin;
-          scrollbar-color: #b58b3b #0b2c1e;
-        }
+        .pe-checkout-signin { width: 100%; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #d5dcd3; border-radius: 12px; background: #f7f8f5; color: #103d29; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: left; }
+        .pe-checkout-signin:hover { background: #eef2ec; }
+        .pe-checkout-signin b { text-decoration: underline; }
 
-        .pe-checkout-card::-webkit-scrollbar { width: 6px; }
-        .pe-checkout-card::-webkit-scrollbar-thumb { background: #b58b3b; border-radius: 99px; }
+        .pe-checkout-form { display: grid; gap: 12px; }
+        .pe-checkout-form label { display: block; margin-bottom: 5px; color: #3d4d43; font-size: 13px; font-weight: 700; }
+        .pe-checkout-form input, .pe-checkout-form textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #14261e; font: inherit; font-size: 15px; outline: none; resize: none; }
+        .pe-checkout-form input::placeholder, .pe-checkout-form textarea::placeholder { color: #9aa59d; }
+        .pe-checkout-form input:focus, .pe-checkout-form textarea:focus { border-color: #103d29; box-shadow: 0 0 0 3px rgba(16,61,41,.12); }
+        .pe-checkout-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fde8e6; color: #b42318; font-size: 13px; font-weight: 700; line-height: 1.6; }
 
-        .pe-checkout-topline {
-          height: 6px;
-          background: linear-gradient(90deg, #8a6420, #f1d99c, #c9a04e, #8a6420);
-        }
+        .pe-checkout-summary { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: #f7f8f5; }
+        .pe-checkout-items { display: grid; gap: 6px; max-height: 130px; overflow-y: auto; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #d5dcd3; }
+        .pe-checkout-item { display: flex; justify-content: space-between; gap: 10px; color: #3d4d43; font-size: 13px; font-weight: 600; }
+        .pe-checkout-item strong { flex-shrink: 0; color: #14261e; }
+        .pe-checkout-totals div { display: flex; justify-content: space-between; padding: 2px 0; color: #5b6b61; font-size: 13px; font-weight: 600; }
+        .pe-checkout-totals .total { margin-top: 4px; padding-top: 6px; border-top: 1px solid #e1e6df; color: #103d29; font-size: 17px; font-weight: 800; }
 
-        .pe-checkout-head {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          padding: 22px 22px 14px;
-        }
+        .pe-checkout-confirm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #103d29; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: background .2s; }
+        .pe-checkout-confirm:hover { background: #0b2c1e; }
+        .pe-checkout-confirm:disabled { opacity: .6; cursor: wait; }
+        .pe-checkout-note { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px 8px; margin: 2px 0 0; color: #6b7a70; font-size: 12px; font-weight: 600; }
 
-        .pe-checkout-title {
-          display: flex;
-          align-items: center;
-          gap: 11px;
-        }
-
-        .pe-checkout-icon {
-          width: 44px;
-          height: 44px;
-          display: grid;
-          place-items: center;
-          border: 1px solid rgba(241, 217, 156, .45);
-          border-radius: 14px;
-          background: rgba(241, 217, 156, .12);
-          color: #ffe9ad;
-        }
-
-        .pe-checkout-title h2 {
-          margin: 0;
-          color: #fff6df;
-          font-size: 21px;
-          font-weight: 800;
-        }
-
-        .pe-checkout-title p {
-          margin: 4px 0 0;
-          color: rgba(255, 246, 223, .62);
-          font-size: 11.5px;
-          font-weight: 500;
-        }
-
-        .pe-checkout-close {
-          width: 38px;
-          height: 38px;
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-          border: 1px solid rgba(241, 217, 156, .35);
-          border-radius: 50%;
-          background: rgba(3, 20, 13, .5);
-          color: #ffe9ad;
-          cursor: pointer;
-          transition: .2s;
-        }
-
-        .pe-checkout-close:hover { background: #b51e16; border-color: #ffb4ac; }
-
-        .pe-checkout-body { padding: 0 22px 24px; }
-
-        .pe-checkout-summary {
-          padding: 14px 15px;
-          margin-bottom: 16px;
-          border: 1px solid rgba(241, 217, 156, .24);
-          border-radius: 16px;
-          background: rgba(255, 248, 230, .055);
-        }
-
-        .pe-checkout-summary h3 {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          margin: 0 0 9px;
-          color: #ffe9ad;
-          font-size: 12px;
-          font-weight: 800;
-        }
-
-        .pe-checkout-items {
-          display: grid;
-          gap: 7px;
-          max-height: 132px;
-          overflow-y: auto;
-          padding-right: 4px;
-        }
-
-        .pe-checkout-item {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          color: rgba(255, 246, 223, .76);
-          font-size: 11.5px;
-          font-weight: 600;
-        }
-
-        .pe-checkout-item span:first-child {
-          min-width: 0;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .pe-checkout-item strong { color: #f4ce72; flex-shrink: 0; }
-
-        .pe-checkout-totals {
-          display: grid;
-          gap: 5px;
-          margin-top: 10px;
-          padding-top: 9px;
-          border-top: 1px dashed rgba(241, 217, 156, .3);
-          color: rgba(255, 246, 223, .7);
-          font-size: 11.5px;
-        }
-
-        .pe-checkout-totals div {
-          display: flex;
-          justify-content: space-between;
-          gap: 10px;
-        }
-
-        .pe-checkout-totals .total {
-          color: #fff6df;
-          font-size: 14px;
-          font-weight: 800;
-        }
-
-        .pe-checkout-totals .total strong { color: #f4ce72; }
-
-        .pe-checkout-form { display: grid; gap: 11px; }
-
-        .pe-checkout-form label {
-          display: block;
-          margin-bottom: 5px;
-          color: #ffe9ad;
-          font-size: 11.5px;
-          font-weight: 700;
-        }
-
-        .pe-checkout-form input,
-        .pe-checkout-form textarea {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 11px 13px;
-          border: 1px solid rgba(241, 217, 156, .28);
-          border-radius: 12px;
-          background: rgba(3, 20, 13, .42);
-          color: #fff6df;
-          font: inherit;
-          font-size: 13px;
-          outline: none;
-          transition: .2s;
-        }
-
-        .pe-checkout-form input::placeholder,
-        .pe-checkout-form textarea::placeholder {
-          color: rgba(255, 246, 223, .35);
-        }
-
-        .pe-checkout-form input:focus,
-        .pe-checkout-form textarea:focus {
-          border-color: #d7ac39;
-          box-shadow: 0 0 0 3px rgba(215, 172, 57, .12);
-        }
-
-        .pe-checkout-error {
-          margin: 0;
-          color: #fca5a5;
-          font-size: 11.5px;
-          font-weight: 700;
-        }
-
-        .pe-checkout-confirm {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          width: 100%;
-          min-height: 48px;
-          margin-top: 3px;
-          border: 1px solid #f1d99c;
-          border-radius: 14px;
-          background: linear-gradient(110deg, #d4aa5a, #f1d99c, #d4aa5a);
-          color: #3f2c0d;
-          font-size: 14px;
-          font-weight: 800;
-          cursor: pointer;
-          transition: .25s ease;
-        }
-
-        .pe-checkout-confirm:hover {
-          background: linear-gradient(110deg, #f1d99c, #ffe9ad, #f1d99c);
-          transform: translateY(-2px);
-        }
-
-        .pe-checkout-confirm:disabled { opacity: .6; cursor: wait; transform: none; }
-
-        .pe-checkout-note {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          margin: 9px 0 0;
-          color: rgba(255, 246, 223, .58);
-          font-size: 10.5px;
-          font-weight: 600;
-        }
-
-        .pe-checkout-success {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 9px;
-          padding: 30px 18px;
-          text-align: center;
-        }
-
-        .pe-checkout-success-icon {
-          width: 64px;
-          height: 64px;
-          display: grid;
-          place-items: center;
-          border: 1px solid rgba(110, 231, 183, .4);
-          border-radius: 50%;
-          background: rgba(16, 185, 129, .14);
-          color: #a7f3d0;
-        }
-
-        .pe-checkout-success p {
-          margin: 0;
-          color: #fff6df;
-          font-size: 13px;
-          font-weight: 700;
-          line-height: 1.7;
-        }
-
-        .pe-checkout-success small {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          color: rgba(255, 246, 223, .58);
-          font-size: 11px;
-        }
-
-        .pe-checkout-thanks { margin: 0; color: #a7f3d0; font-size: 18px; font-weight: 800; line-height: 1.5; }
-        .pe-checkout-receipt { width: 100%; margin-top: 6px; padding: 10px 14px; border: 1px solid rgba(241, 217, 156, .24); border-radius: 14px; background: rgba(255, 248, 230, .055); text-align: left; }
-        .pe-checkout-receipt div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; color: rgba(255, 246, 223, .8); font-size: 12px; font-weight: 600; border-bottom: 1px solid rgba(241, 217, 156, .12); }
-        .pe-checkout-receipt .grand { border-bottom: 0; color: #f4ce72; font-size: 15px; font-weight: 800; }
-        .pe-checkout-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 12px; background: #25d366; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
-        .pe-checkout-again { width: 100%; min-height: 40px; border: 1px solid rgba(241, 217, 156, .35); border-radius: 12px; background: transparent; color: #ffe9ad; font-size: 13px; font-weight: 700; cursor: pointer; }
-
-        .pe-checkout-signin { padding: 10px 12px; border: 1px dashed rgba(241,217,156,.45); border-radius: 12px; background: rgba(241,217,156,.08); color: #ffe9ad; font-size: 11.5px; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: left; }
+        .pe-checkout-success { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 22px 4px 4px; text-align: center; }
+        .pe-checkout-success-icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #e3f4ea; color: #0f6b3f; }
+        .pe-checkout-success p { margin: 0; color: #3d4d43; font-size: 14px; font-weight: 600; line-height: 1.7; }
+        .pe-checkout-success small { color: #6b7a70; font-size: 12px; }
+        .pe-checkout-thanks { margin: 0; color: #103d29; font-size: 19px; font-weight: 800; line-height: 1.5; }
+        .pe-checkout-receipt { width: 100%; margin-top: 6px; padding: 8px 14px; border-radius: 14px; background: #f7f8f5; text-align: left; }
+        .pe-checkout-receipt div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; color: #3d4d43; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e8ece6; }
+        .pe-checkout-receipt .grand { border-bottom: 0; color: #103d29; font-size: 16px; font-weight: 800; }
+        .pe-checkout-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 8px; border-radius: 12px; background: #25d366; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
+        .pe-checkout-again { width: 100%; min-height: 44px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #103d29; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
         @keyframes peCheckoutFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes peCheckoutPop { from { opacity: 0; transform: scale(.94) translateY(16px); } to { opacity: 1; transform: none; } }
-
+        @keyframes peCheckoutPop { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         @media (max-width: 480px) {
-          .pe-checkout-backdrop { padding: 8px; }
-          .pe-checkout-card { border-radius: 20px; max-height: 94vh; }
-          .pe-checkout-head { padding: 18px 16px 12px; }
-          .pe-checkout-body { padding: 0 16px 18px; }
-          .pe-checkout-title h2 { font-size: 18px; }
+          .pe-checkout-backdrop { padding: 0; align-items: flex-end; }
+          .pe-checkout-card { max-width: none; border-radius: 22px 22px 0 0; }
         }
-
-        @media (prefers-reduced-motion: reduce) {
-          .pe-checkout-backdrop, .pe-checkout-card { animation: none; }
-        }
+        @media (prefers-reduced-motion: reduce) { .pe-checkout-backdrop, .pe-checkout-card { animation: none; } }
       `}</style>
 
       <div
@@ -491,17 +238,10 @@ export default function CheckoutModal({
         aria-modal="true"
         aria-label="অর্ডার কনফার্ম করুন"
       >
-        <div className="pe-checkout-topline" />
-
         <div className="pe-checkout-head">
-          <div className="pe-checkout-title">
-            <div className="pe-checkout-icon">
-              <ShoppingBag size={21} />
-            </div>
-            <div>
-              <h2>অর্ডার কনফার্ম করুন</h2>
-              <p>আপনার ঠিকানা ও মোবাইল নম্বর দিন</p>
-            </div>
+          <div>
+            <h2>অর্ডার করুন</h2>
+            <p>নাম, মোবাইল নম্বর আর ঠিকানা দিলেই হবে</p>
           </div>
 
           <button
@@ -567,47 +307,10 @@ export default function CheckoutModal({
             </div>
           ) : (
             <>
-              <div className="pe-checkout-summary">
-                <h3>
-                  <ShoppingBag size={13} /> অর্ডার সারাংশ
-                </h3>
-
-                <div className="pe-checkout-items">
-                  {cartItems.map((item) => (
-                    <div className="pe-checkout-item" key={item.id}>
-                      <span>
-                        {item.name} × {item.quantity}
-                      </span>
-                      <strong>
-                        ৳
-                        {(
-                          Number(item.price || 0) * Number(item.quantity || 1)
-                        ).toLocaleString("en-US")}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pe-checkout-totals">
-                  <div>
-                    <span>পণ্যের মূল্য</span>
-                    <span>৳{Number(totalPrice || 0).toLocaleString("en-US")}</span>
-                  </div>
-                  <div>
-                    <span>ডেলিভারি চার্জ</span>
-                    <span>৳{delivery}</span>
-                  </div>
-                  <div className="total">
-                    <span>সর্বমোট</span>
-                    <strong>৳{grandTotal.toLocaleString("en-US")}</strong>
-                  </div>
-                </div>
-              </div>
-
               <form className="pe-checkout-form" onSubmit={handleConfirmOrder}>
                 {customer && !customer.user && (
                   <button type="button" className="pe-checkout-signin" onClick={onOpenAccount}>
-                    Google দিয়ে সাইন ইন করুন — ঠিকানা সেভ থাকবে ও অর্ডার ট্র্যাক করা যাবে
+                    লগইন করলে ঠিকানা সেভ থাকে। <b>ফোন নম্বর বা Google দিয়ে লগইন</b> (ঐচ্ছিক)
                   </button>
                 )}
                 <div>
@@ -643,6 +346,40 @@ export default function CheckoutModal({
                   />
                 </div>
 
+                <div className="pe-checkout-summary">
+                <div className="pe-checkout-items">
+                  {cartItems.map((item) => (
+                    <div className="pe-checkout-item" key={item.id}>
+                      <span>
+                        {item.name} × {item.quantity}
+                      </span>
+                      <strong>
+                        ৳
+                        {(
+                          Number(item.price || 0) * Number(item.quantity || 1)
+                        ).toLocaleString("en-US")}
+                      </strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pe-checkout-totals">
+                  <div>
+                    <span>পণ্যের মূল্য</span>
+                    <span>৳{Number(totalPrice || 0).toLocaleString("en-US")}</span>
+                  </div>
+                  <div>
+                    <span>ডেলিভারি চার্জ</span>
+                    <span>৳{delivery}</span>
+                  </div>
+                  <div className="total">
+                    <span>সর্বমোট</span>
+                    <strong>৳{grandTotal.toLocaleString("en-US")}</strong>
+                  </div>
+                </div>
+              </div>
+
+
                 {errorMsg && (
                   <p role="alert" className="pe-checkout-error">
                     {errorMsg}
@@ -659,7 +396,7 @@ export default function CheckoutModal({
                 </button>
 
                 <p className="pe-checkout-note">
-                  <ShieldCheck size={13} /> ক্যাশ অন ডেলিভারি সুবিধা
+                  <ShieldCheck size={13} /> ক্যাশ অন ডেলিভারি
                   <span>•</span>
                   <Truck size={13} /> ঢাকায় ৬০৳ ডেলিভারি
                 </p>
