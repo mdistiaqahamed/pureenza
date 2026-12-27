@@ -627,7 +627,7 @@ export default function Navbar({
             <img
               src="/pure-enza-golden-logo-transparent.png"
               alt=""
-              className="h-7 w-auto sm:h-10 object-contain"
+              className="hidden min-[400px]:block h-7 w-auto sm:h-10 object-contain"
             />
             <span className="font-serif text-[18px] sm:text-[28px] font-bold leading-none tracking-tight text-[#103D29]">
               PURE Enza
@@ -640,7 +640,7 @@ export default function Navbar({
               onClick={() => setSearchOpen((open) => !open)}
               aria-label="পণ্য খুঁজুন"
               aria-expanded={searchOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
             >
               {searchOpen ? <X className="h-[22px] w-[22px]" /> : <Search className="h-[22px] w-[22px]" />}
             </button>
@@ -649,7 +649,7 @@ export default function Navbar({
               type="button"
               onClick={onOpenAccount}
               aria-label="আমার অ্যাকাউন্ট"
-              className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
             >
               <UserRound className="h-[22px] w-[22px]" />
             </button>
@@ -658,7 +658,7 @@ export default function Navbar({
               type="button"
               onClick={onOpenCart}
               aria-label="ব্যাগ"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
             >
               <ShoppingBag className="h-[22px] w-[22px]" />
               <span
