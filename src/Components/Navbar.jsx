@@ -914,8 +914,9 @@ export default function Navbar({
                       <img
                         src={CATEGORY_PHOTOS[category.id]}
                         alt=""
-                        decoding="async"
-                        fetchPriority={category.id === "rice" ? "high" : undefined}
+                        width="116"
+                        height="116"
+                        fetchPriority="high"
                         className={`enza-product-photo enza-photo-${category.id}`}
                       />
                     ) : (

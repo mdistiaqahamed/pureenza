@@ -112,6 +112,16 @@ html.pe-flat #root .pe-category-button { animation: none; }
 html.pe-flat #root .enza-category-card { animation: none; transition: none; }
 html.pe-flat #root .enza-product-art,
 html.pe-flat #root .enza-product-photo { animation: none !important; transition: none; }
+/* পণ্যের সম্ভার (ক্যাটাগরি স্ট্রিপ): Safari-তে perspective + preserve-3d + drop-shadow filter থাকলে ছবি একটা একটা করে আসে।
+   তাই flat মোডে সব সমতল — ছবি একসাথে সাথে সাথে দেখা যায়। */
+html.pe-flat #root nav.enza-scroll { perspective: none; }
+html.pe-flat #root .enza-category-card,
+html.pe-flat #root .enza-category-card:hover { transform: none !important; transform-style: flat; will-change: auto; }
+html.pe-flat #root .enza-category-card > div:first-child { transform: none; }
+html.pe-flat #root .enza-cut-card .enza-product-photo,
+html.pe-flat #root .enza-cut-card .enza-product-art,
+html.pe-flat #root .enza-cut-card:hover .enza-product-photo,
+html.pe-flat #root .enza-cut-card:hover .enza-product-art { filter: none; }
 html.pe-flat .a3-leaves { display: none; }
 html.pe-flat #root .pure-reference-illustration { translate: none; transition: none; }
 html.pe-flat #root .fixed.inset-0[class*="z-[120]"] > div { animation: a3-sheet .28s ease-out both; }

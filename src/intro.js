@@ -4,10 +4,12 @@ export default function startIntro() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   // সার্চ বট ও স্পিড টেস্ট টুলে splash দেখানো হয় না (পেজ লোডের গতি ঠিকমতো মাপার জন্য)
   if (navigator.webdriver || /bot|crawl|spider|lighthouse|pagespeed|headless/i.test(navigator.userAgent)) return;
-  // একই ভিজিটে (ট্যাব খোলা থাকা পর্যন্ত) splash একবারই
+  // একই ভিজিটে splash একবারই: রিলোড বা নতুন ট্যাবে ৬ ঘণ্টার মধ্যে আবার আসবে না
   try {
-    if (sessionStorage.getItem("peIntroSeen")) return;
+    const last = Number(localStorage.getItem("peIntroAt") || 0);
+    if (sessionStorage.getItem("peIntroSeen") || Date.now() - last < 6 * 3600 * 1000) return;
     sessionStorage.setItem("peIntroSeen", "1");
+    localStorage.setItem("peIntroAt", String(Date.now()));
   } catch {
     /* storage বন্ধ থাকলে প্রতিবার দেখাবে */
   }
