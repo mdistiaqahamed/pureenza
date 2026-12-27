@@ -5,6 +5,7 @@ export default function startAnim3d(root) {
 
   /* ভাসমান পাতা: hero ও banner-এ */
   const addLeaves = () => {
+    if (document.documentElement.classList.contains("pe-flat")) return;
     const targets = [
       root.querySelector(".pure-reference-hero"),
       root.querySelector("section:has(.brand-banner-copy)"),

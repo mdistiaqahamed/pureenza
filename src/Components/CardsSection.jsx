@@ -106,6 +106,7 @@ function ProductCard({
             src={product.image}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             className="pe-product-image"
             onError={() => setImageError(true)}
           />

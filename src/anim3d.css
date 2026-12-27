@@ -1,9 +1,5 @@
 /* 3D animation layer. ডিজাইন বদলায় না; বন্ধ করতে main.jsx থেকে import দুটো সরান। */
 @media (prefers-reduced-motion: no-preference) {
-  /* header logo ঘোরে */
-  #root .sticky.top-0 a img { animation: a3-coin 6s cubic-bezier(.6, 0, .3, 1) infinite; }
-  @keyframes a3-coin { 0%, 55% { transform: perspective(500px) rotateY(0); } 100% { transform: perspective(500px) rotateY(360deg); } }
-
   /* banner: পণ্য 3D-তে দোলে, পেছনে দুটো কক্ষপথ ঘোরে */
   #root .brand-banner-image { perspective: 1100px; animation: a3-enter .9s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes a3-enter { from { opacity: 0; transform: perspective(1100px) rotateY(-70deg) translateZ(-200px); } to { opacity: 1; transform: perspective(1100px) rotateY(0) translateZ(0); } }
@@ -54,15 +50,6 @@
 
   /* ব্যাগে উড়ে যাওয়া */
   .a3-fly { position: fixed; z-index: 220; width: 26px; height: 26px; margin: -13px; border-radius: 0 100% 0 100%; pointer-events: none; background: linear-gradient(135deg, #ffe9a8, #c08f2e); box-shadow: 0 0 18px 6px rgba(229, 184, 75, .65); }
-
-  /* মোবাইল (hover নেই): scroll করলে পণ্য 3D-তে ঘোরে */
-  @media (hover: none) {
-    @supports (animation-timeline: view()) {
-      #root .pe-image-area { perspective: 700px; }
-      #root .pe-product-image { animation: a3-turn linear both; animation-timeline: view(); }
-      @keyframes a3-turn { from { rotate: y -24deg; } to { rotate: y 24deg; } }
-    }
-  }
 }
 
 /* ===== iPhone/iPad/Mac Safari ও মোবাইল ফিক্স: brand banner slider =====
@@ -108,3 +95,25 @@ html.pe-flat #root .brand-banner-copy {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-10px); }
 }
+
+
+/* ===== স্মুথ মোড: iPhone, iPad, Mac Safari ও সব টাচ ডিভাইসে (html.pe-flat) =====
+   ভারী 3D, অসীম animation, filter ও perspective বাদ। যা থাকে সেগুলো শুধু transform/opacity,
+   তাই GPU-তে চলে এবং scroll-এ ল্যাগ হয় না। ডেস্কটপ Chrome/Firefox-এ আগের 3D থাকে। */
+html.pe-flat #root .pe-product-card,
+html.pe-flat #root .pe-product-card:hover,
+html.pe-flat #root .pe3-review-card,
+html.pe-flat #root .pe3-review-card:hover { transform: none; }
+html.pe-flat #root .pe-product-card { box-shadow: 0 4px 12px -8px rgba(88, 62, 20, .35); transition: none; }
+html.pe-flat #root .pe-product-card::before,
+html.pe-flat #root .pe-image-area::after { display: none; }
+html.pe-flat #root .pe-product-card .pe-product-image { filter: none; translate: none; transition: none; }
+html.pe-flat #root .pe-category-button { animation: none; }
+html.pe-flat #root .enza-category-card { animation: none; transition: none; }
+html.pe-flat #root .enza-product-art,
+html.pe-flat #root .enza-product-photo { animation: none !important; transition: none; }
+html.pe-flat .a3-leaves { display: none; }
+html.pe-flat #root .pure-reference-illustration { translate: none; transition: none; }
+html.pe-flat #root .fixed.inset-0[class*="z-[120]"] > div { animation: a3-sheet .28s ease-out both; }
+@keyframes a3-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+html.pe-flat [class*="backdrop-blur"], html.pe-flat .pe-wish-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

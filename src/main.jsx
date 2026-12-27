@@ -26,7 +26,7 @@ import startTilt from './tilt3d.js'
 }
 
 startScrollReveal(document.getElementById('root'))
-startScrollEffects(document.getElementById('root'))
+startScrollEffects()
 startControls()
 startIntro()
 startTilt(document.getElementById('root'))

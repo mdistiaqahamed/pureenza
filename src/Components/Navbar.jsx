@@ -603,7 +603,7 @@ export default function Navbar({
       `}</style>
 
       {/* HEADER — OHSOGO স্টাইল: বাঁয়ে মেনু, মাঝে লোগো, ডানে সার্চ ও ব্যাগ */}
-      <header className="sticky top-0 z-[95] w-full border-b border-[#ECE8DC] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-[95] w-full border-b border-[#ECE8DC] bg-white">
         <div className="relative mx-auto flex h-14 sm:h-[68px] max-w-[1400px] items-center justify-between px-2 sm:px-6">
           <div className="flex items-center gap-1">
             <button
@@ -913,6 +913,8 @@ export default function Navbar({
                       <img
                         src={CATEGORY_PHOTOS[category.id]}
                         alt=""
+                        decoding="async"
+                        loading="lazy"
                         className={`enza-product-photo enza-photo-${category.id}`}
                       />
                     ) : (
@@ -927,7 +929,7 @@ export default function Navbar({
       </section>
 
       {/* BOTTOM NAVIGATION (আগের মতোই নিচে ফিক্সড) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white/95 backdrop-blur-md border-t border-[#ECE8DC] shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-[#ECE8DC] shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
         <div className="max-w-[1600px] mx-auto px-2 sm:px-5 py-2">
           <nav className="flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto">
             {navItems.map((item) => {

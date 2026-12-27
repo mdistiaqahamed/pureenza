@@ -77,14 +77,6 @@ body { padding-bottom: 5rem; }
 @media (min-width: 768px) { body { padding-bottom: 0; } }
 html { scroll-padding-top: 76px; }
 
-/* scroll করলে header ছোট হয় */
-#root .sticky.top-0 > div > div:first-child { transition: height .4s var(--pe-ease); }
-#root.pe-scrolled .sticky.top-0 > div > div:first-child { height: 58px; }
-#root .sticky.top-0 img { transition: height .4s var(--pe-ease), width .4s var(--pe-ease); }
-#root.pe-scrolled .sticky.top-0 img { display: none; }
-#root.pe-scrolled .sticky.top-0 h1 { font-size: 26px; margin-top: 0; }
-#root.pe-scrolled .sticky.top-0 .absolute { opacity: 0; }
-
 /* উপরে সোনালি scroll progress */
 .pe-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 110; pointer-events: none; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #8f6a22, #f1d99c, #b58b3b); }
 
@@ -193,28 +185,15 @@ html.pe-intro-on #root * { animation-play-state: paused !important; }
 #root .enza-cut-card .enza-product-photo.enza-photo-doi { height: 66px; }
 @media (min-width: 640px) { #root .enza-cut-card .enza-product-photo.enza-photo-doi { height: 84px; } }
 
-/* scroll করলে header এক লাইনের পাতলা পট্টি: লেখা কম ঢাকে */
-#root.pe-scrolled .pe-brand-link { flex-direction: row; align-items: center; gap: 14px; }
-#root.pe-scrolled .pe-brand-link > div { margin-top: 0; gap: 10px; }
-#root.pe-scrolled .pe-brand-link > div > span:nth-child(2) { font-size: 15px; letter-spacing: .35em; }
-#root.pe-scrolled .pe-brand-link > div > span:not(:nth-child(2)) { width: 26px; }
-
 /* বাংলা লেখা যেন না কাটে: মাত্রা/ি-কার ছাঁটা পড়ে টাইট line-height আর gradient-text-এ */
 #root [class*="leading-tight"], #root [class*="leading-none"] { line-height: 1.45; }
 #root .brand-banner-copy h2,
-#root .pure-reference-hero h1,
-#root .sticky.top-0 h1 { line-height: 1.45; padding-block: .14em; }
-#root .sticky.top-0 h1 { margin-block: -.12em; }
+#root .pure-reference-hero h1 { line-height: 1.45; padding-block: .14em; }
 #root .brand-banner-copy h2 { margin-top: .6rem; }
-
-/* নিচে scroll করলে header উপরে সরে যায় */
-#root .sticky.top-0[class*="z-[90]"] { transition: transform .35s var(--pe-ease); }
-#root.pe-header-hidden .sticky.top-0[class*="z-[90]"] { transform: translateY(-115%); }
 
 
 /* ===== মোবাইল/টাচ ডিভাইস "lite" মোড: ল্যাগ কমাতে অসীম animation বন্ধ ===== */
 @media (hover: none), (pointer: coarse) {
-  #root .sticky.top-0 h1,
   #root .brand-banner-copy h2,
   #root .pure-reference-hero h1 { animation: none; }
   #root .brand-banner-copy h2 { animation: pe-wipe 1s var(--pe-ease) .15s backwards; }
