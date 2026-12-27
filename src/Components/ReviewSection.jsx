@@ -379,7 +379,7 @@ export default function ReviewSection() {
 
         .pe3-rating-copy small {
           color: #897957;
-          font-size: 11px;
+          font-size: 12px;
         }
 
         .pe3-stars {
@@ -418,7 +418,7 @@ export default function ReviewSection() {
 
         .pe3-demo {
           color: #9a762e;
-          font-size: 9px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: 1px;
         }
@@ -435,7 +435,7 @@ export default function ReviewSection() {
           align-items: center;
           gap: 6px;
           color: #34704b;
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 700;
         }
 
@@ -461,7 +461,7 @@ export default function ReviewSection() {
         .pe3-review-user strong {
           display: block;
           color: #244632;
-          font-size: 11px;
+          font-size: 12px;
         }
 
         .pe3-review-user small {
@@ -470,7 +470,7 @@ export default function ReviewSection() {
           gap: 3px;
           margin-top: 3px;
           color: #968568;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .pe3-filter-box {
@@ -486,7 +486,7 @@ export default function ReviewSection() {
           border-radius: 30px;
           background: #fffaf0;
           color: #806d4b;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 750;
           cursor: pointer;
           transition: .2s;
@@ -518,7 +518,7 @@ export default function ReviewSection() {
 
         .pe3-add-review span {
           color: #897957;
-          font-size: 11px;
+          font-size: 12px;
         }
 
         .pe3-write-btn {
@@ -527,7 +527,7 @@ export default function ReviewSection() {
           border-radius: 30px;
           background: #fffdf8;
           color: #17452f;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 800;
           cursor: pointer;
         }
@@ -654,7 +654,7 @@ export default function ReviewSection() {
         .pe3-modal-head p {
           margin: 5px 0 0;
           color: #8c7a5b;
-          font-size: 11px;
+          font-size: 12px;
           line-height: 1.6;
         }
 
@@ -680,7 +680,7 @@ export default function ReviewSection() {
           display: block;
           margin-bottom: 6px;
           color: #39543e;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 800;
         }
 
@@ -715,7 +715,7 @@ export default function ReviewSection() {
           background: #fff;
           color: #17452f;
           text-decoration: none;
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 750;
           cursor: pointer;
           transition: .2s;
@@ -747,7 +747,7 @@ export default function ReviewSection() {
         .pe3-modal-note {
           margin: 13px 0 0;
           color: #96866b;
-          font-size: 10px;
+          font-size: 12px;
           line-height: 1.7;
         }
 
@@ -771,10 +771,10 @@ export default function ReviewSection() {
           .pe3-container { width: calc(100% - 22px); }
           .pe3-panel { padding: 17px 13px; border-radius: 18px; }
           .pe3-heading h2 { font-size: 18px; }
-          .pe3-heading p { font-size: 10px; }
+          .pe3-heading p { font-size: 12px; }
           .pe3-heading-icon { width: 38px; height: 38px; }
           .pe3-header { align-items: flex-start; }
-          .pe3-complaint-btn { padding: 10px 13px; font-size: 10px; }
+          .pe3-complaint-btn { padding: 10px 13px; font-size: 12px; }
           .pe3-rating-summary { margin-top: 16px; }
           .pe3-review-form { grid-template-columns: 1fr; }
           .pe3-review-form textarea,

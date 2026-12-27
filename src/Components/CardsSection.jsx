@@ -337,9 +337,9 @@ export default function CardsSection({
 
         .pe-category-button:hover,
         .pe-category-button.active {
-          background: #c79b45;
-          color: #fffaf0;
-          border-color: #b58a38;
+          background: #103d29;
+          color: #fff;
+          border-color: #103d29;
         }
 
         /* PRODUCT GRID */
@@ -389,7 +389,7 @@ export default function CardsSection({
             #e5c477
           );
           color: #60451c;
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 700;
           letter-spacing: .5px;
           box-shadow: 0 2px 7px rgba(145, 103, 36, .10);
@@ -476,7 +476,7 @@ export default function CardsSection({
 
         .pe-image-error small {
           padding: 0 5px;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         /* PRODUCT INFO */
@@ -502,7 +502,7 @@ export default function CardsSection({
 
         .pe-product-weight {
           color: #92794e;
-          font-size: 11px;
+          font-size: 12px;
           margin-top: 2px;
         }
 
@@ -513,7 +513,7 @@ export default function CardsSection({
           gap: 6px;
           margin: 8px 0;
           color: #817052;
-          font-size: 11px;
+          font-size: 12px;
         }
 
         .pe-stars {
@@ -545,7 +545,7 @@ export default function CardsSection({
 
         .pe-price-contact {
           color: #8a6c37;
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 600;
         }
 
@@ -558,7 +558,7 @@ export default function CardsSection({
           border-radius: 999px;
           background: #0f4a2e;
           color: #ffe9ad;
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: .2px;
         }
@@ -666,7 +666,7 @@ export default function CardsSection({
           }
 
           .pe-product-badge {
-            font-size: 8px;
+            font-size: 12px;
             padding: 5px 7px;
           }
 
@@ -680,12 +680,12 @@ export default function CardsSection({
           }
 
           .pe-product-weight {
-            font-size: 10px;
+            font-size: 12px;
           }
 
           .pe-product-rating {
             gap: 4px;
-            font-size: 9px;
+            font-size: 12px;
             margin: 6px 0;
           }
 
@@ -704,11 +704,11 @@ export default function CardsSection({
           }
 
           .pe-product-price del {
-            font-size: 10px;
+            font-size: 12px;
           }
 
           .pe-price-contact {
-            font-size: 9px;
+            font-size: 12px;
           }
 
           .pe-card-actions {
@@ -719,12 +719,12 @@ export default function CardsSection({
           .pe-buy-button,
           .pe-cart-button {
             min-height: 34px;
-            font-size: 10.5px;
+            font-size: 12px;
             gap: 4px;
           }
 
           .pe-save-badge {
-            font-size: 9px;
+            font-size: 12px;
             padding: 2px 5px;
           }
 
@@ -744,7 +744,7 @@ export default function CardsSection({
           .pe-category-button {
             flex-shrink: 0;
             padding: 9px 13px;
-            font-size: 11px;
+            font-size: 12px;
           }
 
           .pe-section-heading h2 {

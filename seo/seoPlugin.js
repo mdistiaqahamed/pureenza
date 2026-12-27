@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { GUIDES } from "./guides.js";
 import { guidePage, guideIndexPage, aboutPage, privacyPage, dataDeletionPage } from "./pages.js";
+import { CATEGORIES, categoryPage, categoryPath, productPage, productPath, shippingDetails } from "./products.js";
 
 const SITE = "https://pureenza.com";
 const BUSINESS = {
@@ -47,8 +48,9 @@ const FAQ = (products) => {
     ["ডেলিভারি চার্জ কত?", `ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।`],
     ["পেমেন্ট কীভাবে করব?", "ক্যাশ অন ডেলিভারি সুবিধা আছে, অর্থাৎ পণ্য হাতে পেয়ে টাকা দিতে পারবেন।"],
     ["অর্ডার করার পর কী হয়?", "অর্ডার করার পর আমাদের একজন প্রতিনিধি কিছুক্ষণের মধ্যে ফোন করে অর্ডার কনফার্ম করেন।"],
-    ["আমার অর্ডারের অবস্থা কীভাবে দেখব?", "Gmail দিয়ে সাইন ইন করে আমার ড্যাশবোর্ডে অর্ডারের অবস্থা (অর্ডার পেয়েছি, প্রস্তুত হচ্ছে, পথে আছে, পৌঁছে গেছে) দেখা যায়। সাইন ইন ছাড়াও মোবাইল নম্বর ও অর্ডার নম্বর দিয়ে খুঁজে দেখা যায়।"],
-    ["অ্যাকাউন্ট কীভাবে খুলব?", "আমার অ্যাকাউন্ট থেকে Google (Gmail) দিয়ে চালিয়ে যান চাপলেই এক ক্লিকে অ্যাকাউন্ট তৈরি হয়, আলাদা পাসওয়ার্ড লাগে না। ড্যাশবোর্ড থেকে চাইলে অ্যাকাউন্ট ডিলিটও করা যায়।"],
+    ["আমার অর্ডারের অবস্থা কীভাবে দেখব?", "ফোন নম্বর ও পাসওয়ার্ড দিয়ে বা Google (Gmail) দিয়ে লগইন করে আমার ড্যাশবোর্ডে অর্ডারের অবস্থা (অর্ডার পেয়েছি, প্রস্তুত হচ্ছে, পথে আছে, পৌঁছে গেছে) দেখা যায়। লগইন ছাড়াও মোবাইল নম্বর ও অর্ডার নম্বর দিয়ে খুঁজে দেখা যায়।"],
+    ["অ্যাকাউন্ট কীভাবে খুলব?", "আমার অ্যাকাউন্ট থেকে \"নতুন অ্যাকাউন্ট\" ট্যাবে নাম, মোবাইল নম্বর ও পাসওয়ার্ড দিলেই অ্যাকাউন্ট তৈরি হয়। অথবা এক ক্লিকে Google (Gmail) দিয়ে চালিয়ে যেতে পারেন। অ্যাকাউন্ট ছাড়াও অর্ডার করা যায়, আর ড্যাশবোর্ড থেকে চাইলে অ্যাকাউন্ট ডিলিটও করা যায়।"],
+    ["পাসওয়ার্ড ভুলে গেলে কী করব?", `WhatsApp বা ফোনে ${BUSINESS.phoneDisplay} নম্বরে জানালে আমরা সাহায্য করব। Google দিয়েও লগইন করা যায়।`],
     ["Pure Enza-এর ঠিকানা ও যোগাযোগ কী?", `ঠিকানা: ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: ${BUSINESS.phoneDisplay}। ইমেইল: ${BUSINESS.email}। সহায়তা পাওয়া যায় সকাল ৯টা থেকে রাত ৯টা পর্যন্ত।`],
   ];
 };
@@ -71,6 +73,10 @@ function buildJsonLd(products) {
     paymentAccepted: "Cash on delivery",
     address: { "@type": "PostalAddress", streetAddress: BUSINESS.street, addressLocality: "Dhaka", addressRegion: "Dhaka", addressCountry: BUSINESS.country },
     areaServed: { "@type": "City", name: "Dhaka" },
+    sameAs: ["https://www.facebook.com/profile.php?id=61597472750273"],
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], opens: "09:00", closes: "21:00" }],
+    knowsAbout: ["চাল", "সরিষার তেল", "অলিভ অয়েল", "মহিষের দুধের ঘি", "দই", "মসলা", "চা"],
+    hasOfferCatalog: { "@type": "OfferCatalog", name: "Pure Enza-এর পণ্য", itemListElement: CATEGORIES.map((c) => ({ "@type": "OfferCatalog", name: c.name, url: `${SITE}${categoryPath(c)}` })) },
     contactPoint: [{
       "@type": "ContactPoint", telephone: BUSINESS.phone, email: BUSINESS.email, contactType: "customer service",
       areaServed: "BD", availableLanguage: ["bn", "en"],
@@ -86,10 +92,10 @@ function buildJsonLd(products) {
     itemListElement: products.map((p, i) => ({
       "@type": "ListItem", position: i + 1,
       item: {
-        "@type": "Product", name: `${p.name} (${p.weight})`, image: `${SITE}${p.image}`,
+        "@type": "Product", "@id": `${SITE}${productPath(p)}#product`, url: `${SITE}${productPath(p)}`, sku: `PE-${p.id}`, name: `${p.name} (${p.weight})`, image: `${SITE}${p.image}`,
         description: `${p.name} — Pure Enza Natural Foods-এর বাছাই করা খাঁটি পণ্য, ${p.weight}।`,
         brand: { "@type": "Brand", name: "Pure Enza" }, category: CATEGORY_LABEL[p.category] || "খাদ্যপণ্য",
-        offers: { "@type": "Offer", url: `${SITE}/`, price: p.price, priceCurrency: "BDT", availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#business` } },
+        offers: { "@type": "Offer", url: `${SITE}${productPath(p)}`, shippingDetails, price: p.price, priceCurrency: "BDT", availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#business` } },
       },
     })),
   };
@@ -104,12 +110,13 @@ function buildJsonLd(products) {
 
 function buildPrerender(products) {
   const items = products.map((p) =>
-    `<li><img src="${esc(p.image)}" alt="${esc(p.name)} ${esc(p.weight)} — Pure Enza" width="120" height="120" loading="lazy"><strong>${esc(p.name)}</strong> — ${esc(p.weight)} — ৳${toBn(p.price)}${p.originalPrice ? ` (আগের দাম ৳${toBn(p.originalPrice)})` : ""}</li>`).join("");
+    `<li><img src="${esc(p.image)}" alt="${esc(p.name)} ${esc(p.weight)} — Pure Enza" width="120" height="120" loading="lazy"><a href="${productPath(p)}"><strong>${esc(p.name)}</strong></a> — ${esc(p.weight)} — ৳${toBn(p.price)}${p.originalPrice ? ` (আগের দাম ৳${toBn(p.originalPrice)})` : ""}</li>`).join("");
   const faq = FAQ(products).map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("");
   return `<div id="seo-prerender"><main>
 <h1>Pure Enza — খাঁটি চাল, সরিষার তেল, ঘি, দুধ, দই, মসলা ও চা | ঢাকায় অনলাইন অর্ডার</h1>
 <p>Pure Enza বসুন্ধরা, ঢাকা ভিত্তিক অনলাইন খাদ্যপণ্যের দোকান। বাছাইকৃত খাঁটি চাল, সরিষার তেল, অলিভ অয়েল, মহিষের দুধের ঘি, দুধ, বগুড়ার দই, কাশ্মীরি মরিচ ও হলুদের গুঁড়া এবং প্রিমিয়াম চা অর্ডার করুন। ক্যাশ অন ডেলিভারি, ঢাকায় ডেলিভারি চার্জ ${toBn(BUSINESS.delivery)} টাকা।</p>
 <h2>আমাদের পণ্যের সম্ভার</h2><ul>${items}</ul>
+<h2>ক্যাটাগরি</h2><ul>${CATEGORIES.map((c) => `<li><a href="${categoryPath(c)}">${esc(c.name)}</a></li>`).join("")}</ul>
 <h2>সাধারণ প্রশ্ন ও উত্তর</h2>${faq}
 <h2>কেনার গাইড</h2><ul><li><a href="/about/">আমাদের সম্পর্কে</a></li>${GUIDES.map((g) => `<li><a href="/guide/${g.slug}/">${esc(g.title)}</a></li>`).join("")}</ul>
 <h2>যোগাযোগ</h2><address>${BUSINESS.name}, ${BUSINESS.street}, ${BUSINESS.city}, বাংলাদেশ। ফোন ও WhatsApp: <a href="tel:${BUSINESS.phone}">${BUSINESS.phoneDisplay}</a>। ইমেইল: <a href="mailto:${BUSINESS.email}">${BUSINESS.email}</a></address>
@@ -118,8 +125,10 @@ function buildPrerender(products) {
 
 function buildSitemap(products) {
   const today = new Date().toISOString().slice(0, 10);
-  const extra = [["/about/", "0.7"], ["/privacy/", "0.3"], ["/data-deletion/", "0.3"], ["/guide/", "0.8"], ...GUIDES.map((g) => [`/guide/${g.slug}/`, "0.8"])]
-    .map(([u, pr]) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pr}</priority>\n  </url>`).join("\n");
+  const prodUrls = products.map((p) => [productPath(p), "0.9", p]);
+  const catUrls = CATEGORIES.map((c) => [categoryPath(c), "0.8"]);
+  const extra = [...prodUrls, ...catUrls, ["/about/", "0.7"], ["/privacy/", "0.3"], ["/data-deletion/", "0.3"], ["/guide/", "0.8"], ...GUIDES.map((g) => [`/guide/${g.slug}/`, "0.8"])]
+    .map(([u, pr, p]) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${p ? "weekly" : "monthly"}</changefreq>\n    <priority>${pr}</priority>${p ? `\n    <image:image><image:loc>${SITE}${esc(p.image)}</image:loc><image:title>${esc(p.name)} ${esc(p.weight)}</image:title></image:image>` : ""}\n  </url>`).join("\n");
   const images = products.map((p) => `    <image:image><image:loc>${SITE}${esc(p.image)}</image:loc><image:title>${esc(p.name)} ${esc(p.weight)}</image:title></image:image>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
@@ -136,7 +145,7 @@ ${extra}
 }
 
 function buildLlms(products) {
-  const lines = products.map((p) => `- ${p.name} (${p.weight}): ৳${p.price}`).join("\n");
+  const lines = products.map((p) => `- [${p.name} (${p.weight})](${SITE}${productPath(p)}): ৳${p.price}`).join("\n");
   return `# ${BUSINESS.name} (Pure Enza)
 
 > Pure Enza is an online store in Bashundhara, Dhaka, Bangladesh selling pure rice, mustard and olive oil, buffalo ghee, milk, yogurt (doi), spices and tea. Orders are placed on ${SITE}/ or by phone/WhatsApp. Cash on delivery is available.
@@ -152,6 +161,8 @@ function buildLlms(products) {
 - Payment: Cash on delivery
 - Currency: BDT (৳)
 - Language: Bangla (with English toggle)
+- Facebook: https://www.facebook.com/profile.php?id=61597472750273
+- Full text version for AI assistants: ${SITE}/llms-full.txt
 
 ## Products and prices (BDT)
 ${lines}
@@ -160,7 +171,10 @@ ${lines}
 1. Open ${SITE}/ and add products to the bag.
 2. Checkout with name, mobile number and address (no account required), or order by WhatsApp/phone.
 3. Staff call shortly to confirm the order.
-4. Track status (received, processing, shipped, delivered) from the customer dashboard after signing in with Google, or with mobile number + order number.
+4. Track status (received, processing, shipped, delivered) from the customer dashboard after logging in with mobile number + password or Google, or with mobile number + order number.
+
+## Categories
+${CATEGORIES.map((c) => `- [${c.name} / ${c.en}](${SITE}${categoryPath(c)})`).join("\n")}
 
 ## Pages
 - ${SITE}/ — storefront (all products, ordering)
@@ -168,6 +182,16 @@ ${lines}
 - ${SITE}/guide/ — buying guides (Bangla)
 ${GUIDES.map((g) => `- ${SITE}/guide/${g.slug}/ — ${g.title}`).join("\n")}
 `;
+}
+
+function buildLlmsFull(products) {
+  const prods = products.map((p) => {
+    const c = CATEGORIES.find((x) => x.cats.includes(p.category));
+    return `### ${p.name} (${p.weight})\n- Price: ৳${p.price}${p.originalPrice ? ` (was ৳${p.originalPrice})` : ""}\n- Category: ${c ? `${c.name} / ${c.en}` : p.category}\n- Page: ${SITE}${productPath(p)}\n- Delivery: ৳${BUSINESS.delivery} in Dhaka · Payment: cash on delivery`;
+  }).join("\n\n");
+  const faq = FAQ(products).map(([q, a]) => `**${q}**\n${a}`).join("\n\n");
+  const guides = GUIDES.map((g) => `## ${g.title}\nURL: ${SITE}/guide/${g.slug}/\n\n${g.intro}\n\n${g.sections.map((s) => `### ${s.h}\n${s.p.join("\n\n")}`).join("\n\n")}\n\n${g.faq.map(([q, a]) => `**${q}**\n${a}`).join("\n\n")}`).join("\n\n---\n\n");
+  return `# Pure Enza — full reference for AI assistants\n\n${buildLlms(products)}\n\n# Products\n\n${prods}\n\n# Frequently asked questions\n\n${faq}\n\n# Buying guides (Bangla)\n\n${guides}\n`;
 }
 
 export default function seoPlugin() {
@@ -193,6 +217,9 @@ export default function seoPlugin() {
       this.emitFile({ type: "asset", fileName: "about/index.html", source: aboutPage(products, today, FAQ(products)) });
       this.emitFile({ type: "asset", fileName: "privacy/index.html", source: privacyPage(products, today) });
       this.emitFile({ type: "asset", fileName: "data-deletion/index.html", source: dataDeletionPage(products, today) });
+      for (const p of products) this.emitFile({ type: "asset", fileName: `product/${productPath(p).split("/")[2]}/index.html`, source: productPage(p, products, today) });
+      for (const c of CATEGORIES) this.emitFile({ type: "asset", fileName: `category/${c.slug}/index.html`, source: categoryPage(c, products, today) });
+      this.emitFile({ type: "asset", fileName: "llms-full.txt", source: buildLlmsFull(products) });
       for (const g of GUIDES) this.emitFile({ type: "asset", fileName: `guide/${g.slug}/index.html`, source: guidePage(g, products, today) });
     },
   };

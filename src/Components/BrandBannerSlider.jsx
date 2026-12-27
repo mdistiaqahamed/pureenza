@@ -188,7 +188,7 @@ export default function BrandBannerSlider() {
                 PURE ENZA ORIGINAL PRODUCT
               </span>
 
-              <p className="mt-6 text-xs font-semibold tracking-[.18em] text-[#A17B3B] sm:text-sm">
+              <p className="mt-6 text-xs font-semibold tracking-[.18em] text-[#7a5a1f] sm:text-sm">
                 {current.english}
               </p>
 
@@ -211,7 +211,7 @@ export default function BrandBannerSlider() {
               <div className="mt-8 flex items-center justify-center gap-2 md:justify-start">
                 <span className="h-[2px] w-8 bg-[#B58B3B]" />
 
-                <span className="text-xs font-semibold tracking-widest text-[#A17B3B]">
+                <span className="text-xs font-semibold tracking-widest text-[#7a5a1f]">
                   PURE ENZA
                 </span>
               </div>
@@ -291,25 +291,30 @@ export default function BrandBannerSlider() {
                 type="button"
                 onClick={() => goTo(index)}
                 aria-label={`${slide.name} ছবি দেখুন`}
-                className={`h-2 shrink-0 rounded-full transition-all duration-500 ${
-                  active === index
-                    ? "w-8 bg-[#103D29] sm:w-10"
-                    : "w-2 bg-[#B58B3B]/50 hover:bg-[#B58B3B]"
-                }`}
-              />
+                className="group flex h-6 shrink-0 items-center justify-center px-0.5"
+                style={{ minWidth: 24 }}
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-500 ${
+                    active === index
+                      ? "w-8 bg-[#103D29] sm:w-10"
+                      : "w-2 bg-[#B58B3B]/60 group-hover:bg-[#B58B3B]"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
 
         {/* Slide Counter */}
         <div className="mt-4 flex items-center justify-center gap-2">
-          <span className="text-xs font-semibold text-[#9A7B43]">
+          <span className="text-xs font-semibold text-[#6f5320]">
             {String(active + 1).padStart(2, "0")}
           </span>
 
           <span className="h-px w-8 bg-[#C9A45D]" />
 
-          <span className="text-xs font-semibold text-[#9A7B43]">
+          <span className="text-xs font-semibold text-[#6f5320]">
             {String(allSlides.length).padStart(2, "0")}
           </span>
         </div>

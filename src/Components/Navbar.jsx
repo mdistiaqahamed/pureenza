@@ -657,12 +657,13 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              aria-label="ব্যাগ"
+              aria-label={`ব্যাগ (${cartCount})`}
               className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
             >
               <ShoppingBag className="h-[22px] w-[22px]" />
               <span
                 key={cartCount}
+                aria-hidden="true"
                 className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#103D29] px-1 text-[10px] font-bold text-white"
               >
                 {cartCount}
@@ -877,7 +878,7 @@ export default function Navbar({
             <div className="inline-flex items-center gap-3">
               <span className="h-px w-8 sm:w-16 bg-[#C9A45D]" />
 
-              <span className="text-[#A17B3B] text-[10px] sm:text-xs font-bold tracking-[.25em]">
+              <span className="text-[#7a5a1f] text-xs font-bold tracking-[.25em]">
                 PURE ENZA COLLECTION
               </span>
 
@@ -914,7 +915,7 @@ export default function Navbar({
                         src={CATEGORY_PHOTOS[category.id]}
                         alt=""
                         decoding="async"
-                        loading="lazy"
+                        fetchPriority={category.id === "rice" ? "high" : undefined}
                         className={`enza-product-photo enza-photo-${category.id}`}
                       />
                     ) : (

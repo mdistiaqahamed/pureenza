@@ -2,8 +2,8 @@
 import { GUIDES } from "./guides.js";
 
 const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-const toBn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[d]);
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const toBn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[d]);
+export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const json = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 
 const CSS = `
@@ -24,10 +24,14 @@ ul{padding-left:20px}li{margin:6px 0}
 .prods img{width:56px;height:56px;object-fit:contain;flex:none}.prods small{display:block;color:#6b7a70}
 .cta{display:inline-block;background:var(--g);color:#fff6df;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700;margin:6px 8px 6px 0}
 .cta.wa{background:#1f9d55;color:#fff}
+.pdp{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.pdp img.hero{width:100%;max-width:420px;height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff;border:1px solid #e8dcc0;border-radius:16px;margin:0 auto}
+@media(min-width:760px){.pdp{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.price{font-size:32px;font-weight:800;color:var(--g);margin:6px 0}.price del{font-size:18px;color:#7a8a80;font-weight:400;margin-left:8px}.price small{font-size:14px;color:#6b7a70;font-weight:400}
+table.spec{width:100%;border-collapse:collapse;margin:8px 0 16px}table.spec th,table.spec td{text-align:left;padding:9px 6px;border-bottom:1px solid #eadfc4;font-size:16px;vertical-align:top}table.spec th{color:#5b6b61;width:38%;font-weight:600}
 .more a{color:var(--g)}footer{background:var(--g);color:#e6dcc0;padding:24px 20px;font-size:15px}footer a{color:#f0d98a}
 `;
 
-function shell({ path, title, description, body, jsonld, products, type = "article" }) {
+export function shell({ path, title, description, body, jsonld, products, type = "article", image = "https://pureenza.com/og-image.jpg" }) {
   const url = `https://pureenza.com${path}`;
   return `<!doctype html>
 <html lang="bn">
@@ -46,8 +50,11 @@ function shell({ path, title, description, body, jsonld, products, type = "artic
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="https://pureenza.com/og-image.jpg">
+<meta property="og:image" content="${esc(image)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(image)}">
 ${jsonld.map(json).join("\n")}
 <style>${CSS}</style>
 </head>
@@ -55,7 +62,7 @@ ${jsonld.map(json).join("\n")}
 <header><a class="brand" href="/"><img src="/pure-enza-golden-logo-transparent.png" alt="Pure Enza লোগো" width="34" height="34">Pure Enza</a><a class="shop" href="/">দোকানে যান</a></header>
 ${body}
 <footer><strong>Pure Enza</strong> — বসুন্ধরা, ঢাকা। ফোন ও WhatsApp: <a href="tel:+8801711773290">+880 1711-773290</a>। ইমেইল: <a href="mailto:info.pureenza@gmail.com">info.pureenza@gmail.com</a>। সময়: সকাল ৯টা – রাত ৯টা।<br>
-<a href="/">হোম</a> · <a href="/about/">আমাদের সম্পর্কে</a> · <a href="/guide/">কেনার গাইড</a> · <a href="/privacy/">প্রাইভেসি পলিসি</a></footer>
+<a href="/">হোম</a> · <a href="/category/rice/">চাল</a> · <a href="/category/oil/">তেল</a> · <a href="/category/ghee/">ঘি</a> · <a href="/category/yogurt-doi/">দই</a> · <a href="/about/">আমাদের সম্পর্কে</a> · <a href="/guide/">কেনার গাইড</a> · <a href="/privacy/">প্রাইভেসি পলিসি</a></footer>
 </body>
 </html>`;
 }
@@ -67,14 +74,14 @@ function productList(products, cats) {
   return `<h2>Pure Enza-তে পাওয়া যায়</h2><ul class="prods">${items}</ul><p>অর্ডার করতে <a href="/">pureenza.com</a>-এ যান অথবা WhatsApp-এ জানান। ঢাকায় ডেলিভারি চার্জ ৬০ টাকা, ক্যাশ অন ডেলিভারি আছে।</p>`;
 }
 
-const cta = `<p><a class="cta" href="/">অর্ডার করুন</a><a class="cta wa" href="https://wa.me/8801711773290">WhatsApp করুন</a></p>`;
+export const cta = `<p><a class="cta" href="/">অর্ডার করুন</a><a class="cta wa" href="https://wa.me/8801711773290">WhatsApp করুন</a></p>`;
 
-const crumbLd = (items) => ({
+export const crumbLd = (items) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `https://pureenza.com${path}` })),
 });
 
-const faqLd = (faq) => ({
+export const faqLd = (faq) => ({
   "@context": "https://schema.org", "@type": "FAQPage", inLanguage: "bn-BD",
   mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 });

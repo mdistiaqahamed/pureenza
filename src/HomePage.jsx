@@ -226,7 +226,7 @@ function BrandPhotoBanner() {
                 <Sparkles size={15} /> PURE ENZA ORIGINAL PRODUCT
               </span>
 
-              <p className="mt-5 text-xs font-bold tracking-[.18em] text-[#A17B3B] sm:text-sm">
+              <p className="mt-5 text-xs font-bold tracking-[.18em] text-[#7a5a1f] sm:text-sm">
                 {slide.english}
               </p>
 
@@ -244,7 +244,7 @@ function BrandPhotoBanner() {
 
               <div className="mt-7 flex items-center justify-center gap-2 lg:justify-start">
                 <span className="h-[2px] w-8 bg-[#B58B3B]" />
-                <span className="text-xs font-bold tracking-widest text-[#A17B3B]">
+                <span className="text-xs font-bold tracking-widest text-[#7a5a1f]">
                   PURE ENZA
                 </span>
               </div>
@@ -279,27 +279,33 @@ function BrandPhotoBanner() {
             <ChevronRight size={23} />
           </button>
 
-          <div className="absolute bottom-[26px] left-1/2 z-20 flex max-w-[calc(100%-120px)] -translate-x-1/2 items-center gap-1.5 overflow-hidden sm:bottom-9 sm:max-w-[calc(100%-170px)] sm:gap-2">
+          <div className="absolute bottom-[20px] left-1/2 z-20 flex max-w-[calc(100%-112px)] -translate-x-1/2 items-center overflow-x-auto sm:bottom-[30px] sm:max-w-[calc(100%-170px)]" style={{ scrollbarWidth: "none" }}>
             {BRAND_BANNER_SLIDES.map((item, index) => (
               <button
                 key={`${item.image}-${index}`}
                 type="button"
                 onClick={() => setActive(index)}
                 aria-label={`${item.name} ছবি দেখুন`}
-                className={`h-2 shrink-0 rounded-full transition-all duration-300 ${
-                  active === index ? "w-7 bg-[#103D29] sm:w-9" : "w-2 bg-[#B58B3B]/50 hover:bg-[#B58B3B]"
-                }`}
-              />
+                aria-current={active === index ? "true" : undefined}
+                className="group flex h-6 shrink-0 items-center justify-center"
+                style={{ minWidth: 24 }}
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    active === index ? "w-7 bg-[#103D29] sm:w-9" : "w-2 bg-[#B58B3B]/60 group-hover:bg-[#B58B3B]"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
 
         <div className="mt-4 flex items-center justify-center gap-2">
-          <span className="text-xs font-semibold text-[#9A7B43]">
+          <span className="text-xs font-semibold text-[#6f5320]">
             {String(active + 1).padStart(2, "0")}
           </span>
           <span className="h-px w-8 bg-[#C9A45D]" />
-          <span className="text-xs font-semibold text-[#9A7B43]">
+          <span className="text-xs font-semibold text-[#6f5320]">
             {String(BRAND_BANNER_SLIDES.length).padStart(2, "0")}
           </span>
         </div>
