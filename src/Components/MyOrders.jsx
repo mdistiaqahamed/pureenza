@@ -128,8 +128,8 @@ export default function MyOrders({ customer }) {
       <style>{`
         .pe-myorders { margin-bottom: 14px; }
         .pe-myorders h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; color: #103d29; font-size: 14px; font-weight: 800; }
-        .pe-myorders-empty { margin: 0; padding: 14px; border: 1px dashed #dfe5dc; border-radius: 14px; color: #5b6b61; font-size: 12px; line-height: 1.7; text-align: center; }
-        .pe-order { margin-bottom: 10px; padding: 13px; border: 1px solid #dfe5dc; border-radius: 16px; background: #f7f8f5; }
+        .pe-myorders-empty { margin: 0; padding: 14px; border: 1px dashed #E4D0A0; border-radius: 14px; color: #5b6b61; font-size: 12px; line-height: 1.7; text-align: center; }
+        .pe-order { margin-bottom: 10px; padding: 13px; border: 1px solid #E4D0A0; border-radius: 16px; background: #FBF1D8; }
         .pe-order-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .pe-order-no { color: #14261e; font-size: 13px; font-weight: 800; }
         .pe-order-date { margin-top: 2px; color: #6b7a70; font-size: 10.5px; }
@@ -138,21 +138,21 @@ export default function MyOrders({ customer }) {
         .pe-order-badge.done { background: #f6ecd3; color: #8a6420; }
         .pe-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 13px 0 6px; }
         .pe-step { position: relative; text-align: center; font-size: 9.5px; font-weight: 700; color: #8a958d; }
-        .pe-step i { display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 5px; border-radius: 50%; background: #e5eae3; color: transparent; font-style: normal; position: relative; z-index: 1; }
-        .pe-step::before { content: ""; position: absolute; top: 10px; right: 50%; width: 100%; height: 2px; background: #e5eae3; }
+        .pe-step i { display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 5px; border-radius: 50%; background: #E4D0A0; color: transparent; font-style: normal; position: relative; z-index: 1; }
+        .pe-step::before { content: ""; position: absolute; top: 10px; right: 50%; width: 100%; height: 2px; background: #E4D0A0; }
         .pe-step:first-child::before { display: none; }
         .pe-step.on { color: #0f6b3f; }
         .pe-step.on i { background: #10b981; color: #fff; }
         .pe-step.on::before { background: #10b981; }
         .pe-step.now { color: #8a6420; }
         .pe-step.now i { box-shadow: 0 0 0 4px rgba(16,185,129,.25); }
-        .pe-order-items { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #dfe5dc; }
+        .pe-order-items { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E4D0A0; }
         .pe-order-items div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; color: #3d4d43; font-size: 11.5px; font-weight: 600; }
         .pe-order-total { color: #8a6420 !important; font-size: 13px !important; font-weight: 800 !important; }
         .pe-myorders-note { margin: 0 0 8px; color: #6b7a70; font-size: 10.5px; }
-        .pe-track-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; border: 1px solid #d5dcd3; border-radius: 12px; background: transparent; color: #103d29; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .pe-track-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 40px; border: 1px solid #E4D0A0; border-radius: 12px; background: transparent; color: #103d29; font-size: 12px; font-weight: 700; cursor: pointer; }
         .pe-track-form { display: grid; gap: 8px; margin-top: 9px; }
-        .pe-track-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #14261e; font: inherit; font-size: 13px; outline: none; }
+        .pe-track-form input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #14261e; font: inherit; font-size: 13px; outline: none; }
         .pe-track-form button { min-height: 42px; border: 0; border-radius: 12px; background: #103d29; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
         .pe-track-form button:disabled { opacity: .6; }
         .pe-track-err { margin: 0; color: #b42318; font-size: 11.5px; font-weight: 700; }

@@ -46,22 +46,22 @@ export default function AuthForm({ customer }) {
     <div className="pe-auth">
       <style>{`
         .pe-auth { color: #14261e; }
-        .pe-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 12px; background: #eef2ec; }
+        .pe-auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 12px; background: #F3E4B8; }
         .pe-auth-tabs button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: #4b5b52; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
-        .pe-auth-tabs button.on { background: #fff; color: #103d29; box-shadow: 0 2px 8px -3px rgba(16,61,41,.35); }
+        .pe-auth-tabs button.on { background: #FFFBF0; color: #103d29; box-shadow: 0 2px 8px -3px rgba(16,61,41,.35); }
         .pe-auth form { display: grid; gap: 10px; }
         .pe-auth .pe-auth-field { position: relative; display: block; margin: 0; }
         .pe-auth .pe-auth-field > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #7b897f; pointer-events: none; }
-        .pe-auth .pe-auth-field input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 44px 0 40px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #14261e; font: inherit; font-size: 15px; outline: none; }
+        .pe-auth .pe-auth-field input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 44px 0 40px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #14261e; font: inherit; font-size: 15px; outline: none; }
         .pe-auth .pe-auth-field input:focus { border-color: #103d29; box-shadow: 0 0 0 3px rgba(16,61,41,.12); }
         .pe-auth .pe-auth-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: transparent; color: #7b897f; cursor: pointer; }
         .pe-auth-go { min-height: 48px; border: 0; border-radius: 12px; background: #103d29; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; transition: background .2s; }
         .pe-auth-go:hover { background: #0b2c1e; }
         .pe-auth-go:disabled, .pe-auth-g:disabled { opacity: .65; cursor: wait; }
         .pe-auth-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #7b897f; font-size: 12px; font-weight: 700; }
-        .pe-auth-or::before, .pe-auth-or::after { content: ""; flex: 1; height: 1px; background: #e1e6df; }
-        .pe-auth-g { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #1f2937; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-        .pe-auth-g:hover { background: #f7f8f5; }
+        .pe-auth-or::before, .pe-auth-or::after { content: ""; flex: 1; height: 1px; background: #E4D0A0; }
+        .pe-auth-g { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #1f2937; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+        .pe-auth-g:hover { background: #FBF1D8; }
         .pe-auth-err { margin: 2px 0 0; color: #b42318; font-size: 13px; font-weight: 700; line-height: 1.6; }
         .pe-auth-hint { margin: 12px 0 0; color: #6b7a70; font-size: 12px; line-height: 1.7; text-align: center; }
       `}</style>

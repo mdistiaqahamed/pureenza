@@ -26,18 +26,18 @@ export default function CartDrawer({
       {/* Centered Floating Premium Card */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="cart-center-modal relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-white border border-[#e1e6df] shadow-[0_28px_80px_-15px_rgba(2,6,23,0.45)] overflow-hidden"
+        className="cart-center-modal relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-gradient-to-br from-[#FFFDF5] to-[#FBF0D0] border border-[#E4D0A0] shadow-[0_28px_80px_-15px_rgba(2,6,23,0.45)] overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 bg-white text-[#103d29] border-b border-[#ecefea]">
+        <div className="flex items-center justify-between px-6 py-5 bg-[#FFFBF0] text-[#103d29] border-b border-[#E4D0A0]">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#eef2ec] flex items-center justify-center text-[#103d29]">
+            <div className="w-12 h-12 rounded-2xl bg-[#F3E4B8] flex items-center justify-center text-[#103d29]">
               <ShoppingBag className="w-6 h-6" />
             </div>
             <div>
               <h2 className="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2.5">
                 <span>আপনার শপিং ব্যাগ</span>
-                <span className="text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full bg-[#eef2ec] text-[#103d29] border border-[#d5dcd3]">
+                <span className="text-xs sm:text-sm font-extrabold px-3 py-0.5 rounded-full bg-[#F3E4B8] text-[#103d29] border border-[#E4D0A0]">
                   {cartItems.length} টি পণ্য
                 </span>
               </h2>
@@ -52,17 +52,17 @@ export default function CartDrawer({
             type="button"
             onClick={onClose}
             aria-label="বন্ধ করুন"
-            className="w-10 h-10 rounded-full bg-[#eef2ec] hover:bg-[#e1e8df] text-[#103d29] flex items-center justify-center transition cursor-pointer"
+            className="w-10 h-10 rounded-full bg-[#F3E4B8] hover:bg-[#EBD79F] text-[#103d29] flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 bg-white">
+        <div className="flex-1 overflow-y-auto px-6 py-6 bg-[#FFFBF0]">
           {cartItems.length === 0 ? (
             <div className="py-12 px-4 text-center flex flex-col items-center justify-center">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-100 to-amber-100 border border-emerald-200/80 flex items-center justify-center shadow-md mb-5">
+              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#F6E9C4] to-[#EBD79F] border border-[#E4D0A0] flex items-center justify-center shadow-md mb-5">
                 <ShoppingBag className="w-9 h-9 text-emerald-700" />
               </div>
               <h3 className="text-2xl font-black text-slate-900">
@@ -87,17 +87,17 @@ export default function CartDrawer({
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-[#f7f8f5] border border-[#e1e6df] hover:border-[#103d29] transition"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-[#FBF1D8] border border-[#E4D0A0] hover:border-[#103d29] transition"
                   >
                     <div className="flex items-center gap-4 min-w-0">
                       {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-slate-100 shrink-0"
+                          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-[#E4D0A0] shrink-0"
                         />
                       ) : (
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#F6E9C4] border border-[#E4D0A0] flex items-center justify-center text-emerald-700 font-bold shrink-0">
                           PB
                         </div>
                       )}
@@ -116,11 +116,11 @@ export default function CartDrawer({
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                      <div className="flex items-center bg-slate-100 rounded-2xl p-1 border border-slate-200/80">
+                      <div className="flex items-center bg-[#F3E4B8] rounded-2xl p-1 border border-[#E4D0A0]">
                         <button
                           type="button"
                           onClick={() => onUpdateQty?.(item.id, -1)}
-                          className="w-8 h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 flex items-center justify-center shadow-2xs transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl bg-[#FFFBF0] hover:bg-[#F6E9C4] text-slate-800 flex items-center justify-center shadow-2xs transition cursor-pointer"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
@@ -130,7 +130,7 @@ export default function CartDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdateQty?.(item.id, 1)}
-                          className="w-8 h-8 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 flex items-center justify-center shadow-2xs transition cursor-pointer"
+                          className="w-8 h-8 rounded-xl bg-[#FFFBF0] hover:bg-[#F6E9C4] text-slate-800 flex items-center justify-center shadow-2xs transition cursor-pointer"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -154,7 +154,7 @@ export default function CartDrawer({
 
         {/* Footer Summary */}
         {cartItems.length > 0 && (
-          <div className="px-6 py-5 bg-white border-t border-[#ecefea]">
+          <div className="px-6 py-5 bg-[#FFFBF0] border-t border-[#E4D0A0]">
             <div className="space-y-2.5 text-base mb-5">
               <div className="flex justify-between text-[#5b6b61] font-medium">
                 <span>পণ্যের মূল্য</span>
@@ -164,7 +164,7 @@ export default function CartDrawer({
                 <span>ডেলিভারি চার্জ</span>
                 <span className="font-extrabold text-[#173d2b] text-lg">৳{deliveryCharge}</span>
               </div>
-              <div className="flex justify-between items-center pt-3 border-t border-dashed border-[#d5dcd3]">
+              <div className="flex justify-between items-center pt-3 border-t border-dashed border-[#E4D0A0]">
                 <span className="font-black text-[#103d29] text-lg sm:text-xl">সর্বমোট</span>
                 <span className="font-black text-[#103d29] text-xl sm:text-2xl">৳{grandTotal}</span>
               </div>

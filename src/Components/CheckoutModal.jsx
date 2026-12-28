@@ -180,31 +180,31 @@ export default function CheckoutModal({
     <div className="pe-checkout-backdrop" onClick={placed ? finishAndClose : onClose}>
       <style>{`
         .pe-checkout-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10,25,18,.55); animation: peCheckoutFade .2s ease both; }
-        .pe-checkout-card { position: relative; width: 100%; max-width: 480px; max-height: 94vh; overflow-y: auto; border-radius: 22px; background: #fff; color: #14261e; box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); animation: peCheckoutPop .3s cubic-bezier(.22,1,.36,1) both; }
+        .pe-checkout-card { position: relative; width: 100%; max-width: 480px; max-height: 94vh; overflow-y: auto; border-radius: 22px; background: linear-gradient(165deg,#FFFDF5 0%,#FBF0D0 100%); border: 1px solid #E4D0A0; color: #14261e; box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); animation: peCheckoutPop .3s cubic-bezier(.22,1,.36,1) both; }
         .pe-checkout-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px; }
         .pe-checkout-head h2 { margin: 0; color: #103d29; font-size: 20px; font-weight: 800; }
         .pe-checkout-head p { margin: 3px 0 0; color: #6b7a70; font-size: 12px; }
-        .pe-checkout-close { width: 38px; height: 38px; display: grid; place-items: center; flex-shrink: 0; border: 0; border-radius: 50%; background: #eef2ec; color: #103d29; cursor: pointer; }
-        .pe-checkout-close:hover { background: #e1e8df; }
+        .pe-checkout-close { width: 38px; height: 38px; display: grid; place-items: center; flex-shrink: 0; border: 0; border-radius: 50%; background: #F3E4B8; color: #103d29; cursor: pointer; }
+        .pe-checkout-close:hover { background: #EBD79F; }
         .pe-checkout-body { padding: 0 20px 22px; }
 
-        .pe-checkout-signin { width: 100%; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #d5dcd3; border-radius: 12px; background: #f7f8f5; color: #103d29; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: left; }
-        .pe-checkout-signin:hover { background: #eef2ec; }
+        .pe-checkout-signin { width: 100%; margin-bottom: 12px; padding: 12px 14px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FBF1D8; color: #103d29; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: left; }
+        .pe-checkout-signin:hover { background: #F3E4B8; }
         .pe-checkout-signin b { text-decoration: underline; }
 
         .pe-checkout-form { display: grid; gap: 12px; }
         .pe-checkout-form label { display: block; margin-bottom: 5px; color: #3d4d43; font-size: 13px; font-weight: 700; }
-        .pe-checkout-form input, .pe-checkout-form textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #14261e; font: inherit; font-size: 15px; outline: none; resize: none; }
+        .pe-checkout-form input, .pe-checkout-form textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #14261e; font: inherit; font-size: 15px; outline: none; resize: none; }
         .pe-checkout-form input::placeholder, .pe-checkout-form textarea::placeholder { color: #9aa59d; }
         .pe-checkout-form input:focus, .pe-checkout-form textarea:focus { border-color: #103d29; box-shadow: 0 0 0 3px rgba(16,61,41,.12); }
         .pe-checkout-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: #fde8e6; color: #b42318; font-size: 13px; font-weight: 700; line-height: 1.6; }
 
-        .pe-checkout-summary { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: #f7f8f5; }
-        .pe-checkout-items { display: grid; gap: 6px; max-height: 130px; overflow-y: auto; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #d5dcd3; }
+        .pe-checkout-summary { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: #FBF1D8; }
+        .pe-checkout-items { display: grid; gap: 6px; max-height: 130px; overflow-y: auto; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #E4D0A0; }
         .pe-checkout-item { display: flex; justify-content: space-between; gap: 10px; color: #3d4d43; font-size: 13px; font-weight: 600; }
         .pe-checkout-item strong { flex-shrink: 0; color: #14261e; }
         .pe-checkout-totals div { display: flex; justify-content: space-between; padding: 2px 0; color: #5b6b61; font-size: 13px; font-weight: 600; }
-        .pe-checkout-totals .total { margin-top: 4px; padding-top: 6px; border-top: 1px solid #e1e6df; color: #103d29; font-size: 17px; font-weight: 800; }
+        .pe-checkout-totals .total { margin-top: 4px; padding-top: 6px; border-top: 1px solid #E4D0A0; color: #103d29; font-size: 17px; font-weight: 800; }
 
         .pe-checkout-confirm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: #103d29; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: background .2s; }
         .pe-checkout-confirm:hover { background: #0b2c1e; }
@@ -216,11 +216,11 @@ export default function CheckoutModal({
         .pe-checkout-success p { margin: 0; color: #3d4d43; font-size: 14px; font-weight: 600; line-height: 1.7; }
         .pe-checkout-success small { color: #6b7a70; font-size: 12px; }
         .pe-checkout-thanks { margin: 0; color: #103d29; font-size: 19px; font-weight: 800; line-height: 1.5; }
-        .pe-checkout-receipt { width: 100%; margin-top: 6px; padding: 8px 14px; border-radius: 14px; background: #f7f8f5; text-align: left; }
-        .pe-checkout-receipt div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; color: #3d4d43; font-size: 13px; font-weight: 600; border-bottom: 1px solid #e8ece6; }
+        .pe-checkout-receipt { width: 100%; margin-top: 6px; padding: 8px 14px; border-radius: 14px; background: #FBF1D8; text-align: left; }
+        .pe-checkout-receipt div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; color: #3d4d43; font-size: 13px; font-weight: 600; border-bottom: 1px solid #E4D0A0; }
         .pe-checkout-receipt .grand { border-bottom: 0; color: #103d29; font-size: 16px; font-weight: 800; }
         .pe-checkout-wa { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 8px; border-radius: 12px; background: #25d366; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
-        .pe-checkout-again { width: 100%; min-height: 44px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #103d29; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .pe-checkout-again { width: 100%; min-height: 44px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #103d29; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
         @keyframes peCheckoutFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes peCheckoutPop { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

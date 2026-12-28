@@ -38,12 +38,12 @@ export default function DetailsModal({
     <div className="pe-detail-backdrop" onClick={onClose}>
       <style>{`
         .pe-detail-backdrop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10,25,18,.55); animation: peFade .2s ease both; }
-        .pe-detail-card { position: relative; width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; border-radius: 22px; background: #fff; color: #14261e; box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); animation: pePop .3s cubic-bezier(.22,1,.36,1) both; }
-        .pe-detail-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #eef2ec; color: #103d29; cursor: pointer; }
-        .pe-detail-close:hover { background: #e1e8df; }
+        .pe-detail-card { position: relative; width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; border-radius: 22px; background: linear-gradient(165deg,#FFFDF5 0%,#FBF0D0 100%); border: 1px solid #E4D0A0; color: #14261e; box-shadow: 0 30px 80px -20px rgba(0,0,0,.45); animation: pePop .3s cubic-bezier(.22,1,.36,1) both; }
+        .pe-detail-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #F3E4B8; color: #103d29; cursor: pointer; }
+        .pe-detail-close:hover { background: #EBD79F; }
 
         .pe-detail-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 26px; padding: 24px; }
-        .pe-detail-visual { display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: 18px; background: #f7f8f5; }
+        .pe-detail-visual { display: flex; align-items: center; justify-content: center; padding: 18px; border-radius: 18px; background: #FBF1D8; }
         .pe-detail-visual img { width: 100%; max-height: 380px; object-fit: contain; border-radius: 12px; }
         .pe-detail-content { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-right: 30px; }
 
@@ -55,11 +55,11 @@ export default function DetailsModal({
         .pe-detail-save { padding: 4px 10px; border-radius: 99px; background: #e3f4ea; color: #0f6b3f; font-size: 13px; font-weight: 800; }
         .pe-detail-desc { margin: 0; color: #3d4d43; font-size: 15px; line-height: 1.8; }
 
-        .pe-detail-qty-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #f7f8f5; }
+        .pe-detail-qty-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #FBF1D8; }
         .pe-detail-qty-row > span:first-child { color: #3d4d43; font-size: 14px; font-weight: 700; }
-        .pe-qty-control { display: flex; align-items: center; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; }
+        .pe-qty-control { display: flex; align-items: center; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; }
         .pe-qty-control button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: #103d29; cursor: pointer; }
-        .pe-qty-control button:hover { background: #f2f5f1; }
+        .pe-qty-control button:hover { background: #F6E9C4; }
         .pe-qty-control span { min-width: 34px; text-align: center; font-size: 16px; font-weight: 800; }
         .pe-detail-total { color: #5b6b61; font-size: 13px; font-weight: 600; }
         .pe-detail-total strong { color: #103d29; font-size: 20px; font-weight: 800; }
@@ -68,17 +68,17 @@ export default function DetailsModal({
         .pe-detail-buy, .pe-detail-cart { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: background .2s; }
         .pe-detail-buy { border: 0; background: #103d29; color: #fff; }
         .pe-detail-buy:hover { background: #0b2c1e; }
-        .pe-detail-cart { border: 1.5px solid #103d29; background: #fff; color: #103d29; }
-        .pe-detail-cart:hover { background: #f2f5f1; }
+        .pe-detail-cart { border: 1.5px solid #103d29; background: #FFFBF0; color: #103d29; }
+        .pe-detail-cart:hover { background: #F6E9C4; }
 
         .pe-detail-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .pe-detail-secondary button, .pe-detail-secondary a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #103d29; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
-        .pe-detail-secondary button:hover, .pe-detail-secondary a:hover { background: #f2f5f1; }
+        .pe-detail-secondary button, .pe-detail-secondary a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #103d29; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+        .pe-detail-secondary button:hover, .pe-detail-secondary a:hover { background: #F6E9C4; }
 
         .pe-detail-trust { display: flex; flex-wrap: wrap; gap: 6px 16px; color: #5b6b61; font-size: 13px; font-weight: 600; }
         .pe-detail-trust span { display: inline-flex; align-items: center; gap: 6px; }
 
-        .pe-detail-lower { margin: 0 24px 24px; padding: 16px 18px; border-radius: 16px; background: #f7f8f5; }
+        .pe-detail-lower { margin: 0 24px 24px; padding: 16px 18px; border-radius: 16px; background: #FBF1D8; }
         .pe-detail-lower h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: #103d29; font-size: 15px; font-weight: 800; }
         .pe-detail-lower ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
         .pe-detail-lower li { position: relative; padding-left: 18px; color: #3d4d43; font-size: 14px; line-height: 1.7; }

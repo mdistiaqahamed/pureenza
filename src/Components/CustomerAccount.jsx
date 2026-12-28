@@ -51,12 +51,12 @@ export default function CustomerAccount({ customer }) {
         .pe-cacc-dash { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; min-height: 46px; border-radius: 12px; background: #103d29; color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; }
         .pe-cacc form { display: grid; gap: 10px; }
         .pe-cacc label { display: block; margin-bottom: 4px; color: #3d4d43; font-size: 12px; font-weight: 700; }
-        .pe-cacc input, .pe-cacc textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #14261e; font: inherit; font-size: 14px; outline: none; }
+        .pe-cacc input, .pe-cacc textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #14261e; font: inherit; font-size: 14px; outline: none; }
         .pe-cacc input:focus, .pe-cacc textarea:focus { border-color: #103d29; box-shadow: 0 0 0 3px rgba(16,61,41,.12); }
         .pe-cacc-row { display: flex; gap: 8px; }
         .pe-cacc-save { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 0; border-radius: 12px; background: #103d29; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
         .pe-cacc-save:disabled { opacity: .65; }
-        .pe-cacc-out { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid #d5dcd3; border-radius: 12px; background: #fff; color: #3d4d43; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .pe-cacc-out { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid #E4D0A0; border-radius: 12px; background: #FFFBF0; color: #3d4d43; font-size: 13px; font-weight: 700; cursor: pointer; }
         .pe-cacc-err { margin: 0; color: #b42318; font-size: 12.5px; font-weight: 700; line-height: 1.6; }
         .pe-cacc-ok { display: flex; align-items: center; gap: 5px; margin: 0; color: #0f6b3f; font-size: 12.5px; font-weight: 700; }
       `}</style>

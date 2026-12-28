@@ -783,14 +783,14 @@ export default function Navbar({
             onClick={() => setMenuOpen(false)}
             className="absolute inset-0 bg-black/45"
           />
-          <aside className="absolute left-0 top-0 flex h-full w-[84%] max-w-[320px] flex-col overflow-y-auto bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#ECE8DC] px-4 py-3">
+          <aside className="absolute left-0 top-0 flex h-full w-[84%] max-w-[320px] flex-col overflow-y-auto bg-gradient-to-b from-[#FFFDF5] to-[#FBF0D0] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E4D0A0] px-4 py-3">
               <span className="font-serif text-xl font-bold text-[#103D29]">PURE Enza</span>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="বন্ধ করুন"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#103D29] hover:bg-[#F2F5F1]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#103D29] hover:bg-[#F3E4B8]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -807,7 +807,7 @@ export default function Navbar({
                     onClick={() => setMenuOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold transition ${
-                      active ? "bg-[#103D29] text-white" : "text-[#14261E] hover:bg-[#F2F5F1]"
+                      active ? "bg-[#103D29] text-white" : "text-[#14261E] hover:bg-[#F3E4B8]"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -817,7 +817,7 @@ export default function Navbar({
               })}
             </nav>
 
-            <div className="border-t border-[#ECE8DC] px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-widest text-[#6b7a70]">
+            <div className="border-t border-[#E4D0A0] px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-widest text-[#6b7a70]">
               পণ্যের ধরন
             </div>
             <div className="grid grid-cols-2 gap-2 px-3 py-2">
@@ -829,21 +829,21 @@ export default function Navbar({
                     setMenuOpen(false);
                     handleCategoryClick(category.id);
                   }}
-                  className="rounded-xl border border-[#E3E8E1] px-3 py-2.5 text-left text-sm font-bold text-[#103D29] transition hover:border-[#103D29] hover:bg-[#F2F5F1]"
+                  className="rounded-xl border border-[#E4D0A0] px-3 py-2.5 text-left text-sm font-bold text-[#103D29] transition hover:border-[#103D29] hover:bg-[#F3E4B8]"
                 >
                   {category.name}
                 </button>
               ))}
             </div>
 
-            <div className="mt-auto space-y-1 border-t border-[#ECE8DC] px-2 py-3">
+            <div className="mt-auto space-y-1 border-t border-[#E4D0A0] px-2 py-3">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenAccount?.();
                 }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F3E4B8]"
               >
                 <UserRound className="h-5 w-5" /> লগইন / আমার অ্যাকাউন্ট
               </button>
@@ -853,7 +853,7 @@ export default function Navbar({
                   setMenuOpen(false);
                   onOpenWishlist?.();
                 }}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F3E4B8]"
               >
                 <Heart className="h-5 w-5" /> পছন্দের তালিকা
                 {wishlistCount > 0 && (
@@ -862,7 +862,7 @@ export default function Navbar({
               </button>
               <a
                 href="tel:+8801711773290"
-                className="flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F2F5F1]"
+                className="flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] font-bold text-[#14261E] hover:bg-[#F3E4B8]"
               >
                 <Phone className="h-5 w-5" /> +880 1711-773290
               </a>
