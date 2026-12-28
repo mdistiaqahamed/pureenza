@@ -20,18 +20,18 @@ import {
 ========================================= */
 
 const IMAGE_PRODUCTS = [
-  { id: 1, name: "খির কাটারি চাল", category: "rice", image: "/card/singlerice3.jpg", weight: "১ কেজি", price: 150, originalPrice: 180 },
-  { id: 2, name: "মালাই নাজিশা চাল", category: "rice", image: "/card/singlerice2.jpg", weight: "১ কেজি", price: 135, originalPrice: 160 },
-  { id: 3, name: "খির গদম ২৯ চাল", category: "rice", image: "/card/singlerice.jpg", weight: "১ কেজি", price: 145, originalPrice: 175 },
-  { id: 4, name: "খির গদম ২৮ চাল", category: "rice", image: "/card/singlerice4.jpg", weight: "১ কেজি", price: 145, originalPrice: 175 },
-  { id: 5, name: "সরিষার তেল", category: "oil", image: "/card/cardoil.jpg", weight: "১ লিটার", price: 360, originalPrice: 420 },
-  { id: 6, name: "অলিভ অয়েল", category: "oil", image: "/card/oliveoil.jpg", weight: "১ লিটার", price: 1250, originalPrice: 1450 },
-  { id: 7, name: "কাশ্মীরি মরিচের গুঁড়া", category: "chili", image: "/card/singlechilli.jpg", weight: "৫০০ গ্রাম", price: 450, originalPrice: 500 },
-  { id: 8, name: "হলুদের গুঁড়া", category: "turmeric", image: "/card/singleturmeric.jpg", weight: "৫০০ গ্রাম", price: 280, originalPrice: 320 },
+  { id: 1, name: "খির কাটারি চাল", category: "rice", image: "/card/singlerice3.jpg", weight: "১ কেজি", price: 150, originalPrice: 180, inStock: false },
+  { id: 2, name: "মালাই নাজিশা চাল", category: "rice", image: "/card/singlerice2.jpg", weight: "১ কেজি", price: 135, originalPrice: 160, inStock: false },
+  { id: 3, name: "খির গদম ২৯ চাল", category: "rice", image: "/card/singlerice.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
+  { id: 4, name: "খির গদম ২৮ চাল", category: "rice", image: "/card/singlerice4.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
+  { id: 5, name: "সরিষার তেল", category: "oil", image: "/card/cardoil.jpg", weight: "১ লিটার", price: 360, originalPrice: 420, inStock: false },
+  { id: 6, name: "অলিভ অয়েল", category: "oil", image: "/card/oliveoil.jpg", weight: "১ লিটার", price: 1250, originalPrice: 1450, inStock: false },
+  { id: 7, name: "কাশ্মীরি মরিচের গুঁড়া", category: "chili", image: "/card/singlechilli.jpg", weight: "৫০০ গ্রাম", price: 450, originalPrice: 500, inStock: false },
+  { id: 8, name: "হলুদের গুঁড়া", category: "turmeric", image: "/card/singleturmeric.jpg", weight: "৫০০ গ্রাম", price: 280, originalPrice: 320, inStock: false },
   { id: 9, name: "মহিষের দুধের ঘি", category: "ghee", image: "/card/singleghee.jpg", weight: "১ লিটার", price: 1850, originalPrice: 2100 },
-  { id: 10, name: "মহিষের দুধ", category: "milk", image: "/card/bufalomilk.jpg", weight: "৫০০ মিলি", price: 120, originalPrice: 140 },
+  { id: 10, name: "মহিষের দুধ", category: "milk", image: "/card/bufalomilk.jpg", weight: "৫০০ মিলি", price: 120, originalPrice: 140, inStock: false },
   { id: 11, name: "বগুড়ার দই", category: "doi", image: "/card/singledoi.jpg", weight: "১ লিটার", price: 320, originalPrice: 360 },
-  { id: 12, name: "প্রিমিয়াম চা", category: "tea", image: "/card/singletea.jpg", weight: "৫০০ গ্রাম", price: 380, originalPrice: 430 },
+  { id: 12, name: "প্রিমিয়াম চা", category: "tea", image: "/card/singletea.jpg", weight: "৫০০ গ্রাম", price: 380, originalPrice: 430, inStock: false },
 ];
 
 // একটি পণ্যকে সাইটের কার্ড/ডিটেইলস-এর পূর্ণ রূপে সাজায় (কোডের তালিকা ও ডাটাবেস — দুই জায়গার পণ্যের জন্যই)
@@ -92,7 +92,7 @@ function ProductCard({
 
   return (
     <article
-      className="pe-product-card"
+      className={`pe-product-card${product.inStock === false ? " pe-soldout" : ""}`}
       onClick={() => onSelectProduct?.(product)}
     >
       <div className="pe-product-badge">
@@ -101,6 +101,7 @@ function ProductCard({
       </div>
 
       <div className="pe-image-area">
+        {product.inStock === false && <span className="pe-soldout-badge">স্টক আউট</span>}
         {!imageError ? (
           <img
             src={product.image}
@@ -170,29 +171,37 @@ function ProductCard({
         </div>
 
         <div className="pe-card-actions">
-          <button
-            type="button"
-            className="pe-buy-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onBuyNow?.(product, 1);
-            }}
-          >
-            <Zap size={15} />
-            <span>এখনই কিনুন</span>
-          </button>
+          {product.inStock === false ? (
+            <button type="button" className="pe-soldout-button" disabled onClick={(event) => event.stopPropagation()}>
+              <span>স্টক আউট</span>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="pe-buy-button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onBuyNow?.(product, 1);
+                }}
+              >
+                <Zap size={15} />
+                <span>এখনই কিনুন</span>
+              </button>
 
-          <button
-            type="button"
-            className="pe-cart-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              onQuickAdd?.(product, 1);
-            }}
-          >
-            <ShoppingBag size={15} />
-            <span>কার্টে যোগ করুন</span>
-          </button>
+              <button
+                type="button"
+                className="pe-cart-button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onQuickAdd?.(product, 1);
+                }}
+              >
+                <ShoppingBag size={15} />
+                <span>কার্টে যোগ করুন</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </article>

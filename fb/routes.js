@@ -88,6 +88,7 @@ export function registerFacebookRoutes(app, deps) {
   async function loadCatalog() {
     const items = [];
     for (const [id, p] of BUILTIN_PRICES.entries()) {
+      if (p.outOfStock) continue; // স্টক আউট পণ্য AI-কে দেখানো হবে না
       items.push({ id, name: p.name, weight: p.weight, price: p.price, category: p.category, image: p.image ? `${SITE}${p.image}` : "" });
     }
     const dbProducts = await Product.find({ isActive: { $ne: false } }).select("name weight price originalPrice image category");

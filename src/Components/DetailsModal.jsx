@@ -142,6 +142,12 @@ export default function DetailsModal({
             </div>
 
             <div className="pe-detail-actions">
+              {product.inStock === false ? (
+                <button type="button" className="pe-soldout-button pe-soldout-wide" disabled>
+                  স্টক আউট — এখন পাওয়া যাচ্ছে না
+                </button>
+              ) : (
+                <>
               <button type="button" className="pe-detail-buy" onClick={() => onDirectOrder?.(product, modalQty)}>
                 <Zap size={18} /> এখনই কিনুন
               </button>
@@ -156,6 +162,8 @@ export default function DetailsModal({
               >
                 <ShoppingBag size={18} /> কার্টে যোগ করুন
               </button>
+                </>
+              )}
             </div>
 
             <div className="pe-detail-secondary">

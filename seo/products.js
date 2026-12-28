@@ -141,7 +141,7 @@ ${relatedHtml}
     brand: { "@type": "Brand", name: "Pure Enza" }, category: cat ? cat.name : "খাদ্যপণ্য",
     offers: {
       "@type": "Offer", url: `${SITE}${path}`, price: p.price, priceCurrency: "BDT", priceValidUntil: priceValidUntil(today),
-      availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+      availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${SITE}/#business` }, shippingDetails,
     },
   };

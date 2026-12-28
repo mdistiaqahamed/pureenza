@@ -410,11 +410,19 @@ export default function App() {
   };
 
   const handleAddToCart = (product, qty = 1) => {
+    if (product.inStock === false) {
+      setToast({ id: Date.now(), text: `${product.name} এখন স্টক আউট` });
+      return;
+    }
     addItemToState(product, qty);
     setToast({ id: Date.now(), text: `${product.name} ব্যাগে যোগ হয়েছে` });
   };
 
   const handleDirectOrder = (product, qty = 1) => {
+    if (product.inStock === false) {
+      setToast({ id: Date.now(), text: `${product.name} এখন স্টক আউট` });
+      return;
+    }
     setBuyNowItems([{ ...product, quantity: Math.max(1, Number(qty || 1)) }]);
     setSelectedProduct(null);
     setIsCheckoutOpen(true);

@@ -224,3 +224,9 @@ html.pe-intro-on #root * { animation-play-state: paused !important; }
   #root .brand-banner-product, #root .a3-leaves i { will-change: transform; }
   .a3-leaves i { animation-duration: 8s !important; }
 }
+
+/* ---- স্টক আউট ---- */
+#root .pe-soldout .pe-product-image { filter: grayscale(.85) !important; opacity: .65; }
+.pe-soldout-badge { position: absolute; left: 10px; bottom: 10px; z-index: 3; padding: 5px 12px; border-radius: 999px; background: #8a1f1f; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.pe-soldout-button { flex: 1; min-height: 44px; width: 100%; border: 1.5px dashed #c9b88a; border-radius: 12px; background: #f3ead2; color: #8a1f1f; font: inherit; font-size: 14px; font-weight: 800; cursor: not-allowed; }
+.pe-soldout-wide { min-height: 52px; font-size: 16px; }

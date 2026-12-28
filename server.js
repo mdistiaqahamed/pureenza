@@ -1015,6 +1015,7 @@ async function verifyCartItems(cartItems) {
     } else if (BUILTIN_PRICES.size > 0) {
       trusted = BUILTIN_PRICES.get(id) || null;
       if (!trusted) return priceCheckError("একটি পণ্য খুঁজে পাওয়া যায়নি। পেজ রিফ্রেশ করুন।");
+      if (trusted.outOfStock) return priceCheckError(`"${trusted.name}" এখন স্টক আউট। ব্যাগ থেকে সরিয়ে আবার চেষ্টা করুন।`);
     } else {
       // দামের তালিকা লোড না হলে অর্ডার আটকানো হবে না (দোকান চালু থাকাটা জরুরি), শুধু সতর্কবার্তা থাকবে।
       console.warn("Built-in price table empty — price check skipped for item", id);

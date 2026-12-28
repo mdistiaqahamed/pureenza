@@ -133,6 +133,9 @@ export default function WishlistModal({
                   </div>
 
                   <div className="pe-wish-actions">
+                    {item.inStock === false ? (
+                      <button type="button" className="pe-soldout-button" disabled>স্টক আউট</button>
+                    ) : (<>
                     <button
                       type="button"
                       className="pe-wish-buy"
@@ -151,6 +154,7 @@ export default function WishlistModal({
                     >
                       <ShoppingBag size={14} /> কার্টে
                     </button>
+                    </>)}
 
                     <button
                       type="button"

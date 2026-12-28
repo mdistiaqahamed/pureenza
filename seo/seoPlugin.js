@@ -34,7 +34,7 @@ function readProducts() {
   const re = /\{\s*id:\s*(\d+),\s*name:\s*"([^"]+)",\s*category:\s*"([^"]+)",\s*image:\s*"([^"]+)",\s*weight:\s*"([^"]+)",\s*price:\s*(\d+)(?:,\s*originalPrice:\s*(\d+))?/g;
   let m;
   while ((m = re.exec(block[1]))) {
-    items.push({ id: +m[1], name: m[2], category: m[3], image: m[4], weight: m[5], price: +m[6], originalPrice: m[7] ? +m[7] : null });
+    items.push({ id: +m[1], name: m[2], category: m[3], image: m[4], weight: m[5], price: +m[6], originalPrice: m[7] ? +m[7] : null, inStock: !new RegExp(`id:\\s*${m[1]},.*inStock:\\s*false`).test(block[1]) });
   }
   return items;
 }
@@ -95,7 +95,7 @@ function buildJsonLd(products) {
         "@type": "Product", "@id": `${SITE}${productPath(p)}#product`, url: `${SITE}${productPath(p)}`, sku: `PE-${p.id}`, name: `${p.name} (${p.weight})`, image: `${SITE}${p.image}`,
         description: `${p.name} — Pure Enza Natural Foods-এর বাছাই করা খাঁটি পণ্য, ${p.weight}।`,
         brand: { "@type": "Brand", name: "Pure Enza" }, category: CATEGORY_LABEL[p.category] || "খাদ্যপণ্য",
-        offers: { "@type": "Offer", url: `${SITE}${productPath(p)}`, shippingDetails, price: p.price, priceCurrency: "BDT", availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#business` } },
+        offers: { "@type": "Offer", url: `${SITE}${productPath(p)}`, shippingDetails, price: p.price, priceCurrency: "BDT", availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": `${SITE}/#business` } },
       },
     })),
   };
