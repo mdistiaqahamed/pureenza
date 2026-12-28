@@ -603,14 +603,14 @@ export default function Navbar({
       `}</style>
 
       {/* HEADER — OHSOGO স্টাইল: বাঁয়ে মেনু, মাঝে লোগো, ডানে সার্চ ও ব্যাগ */}
-      <header className="sticky top-0 z-[95] w-full border-b border-[#ECE8DC] bg-white">
+      <header className="sticky top-0 z-[95] w-full border-b border-[#E8D7A8] bg-[#FFF8E6]">
         <div className="relative mx-auto flex h-14 sm:h-[68px] max-w-[1400px] items-center justify-between px-2 sm:px-6">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="মেনু খুলুন"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F3E4B8]"
             >
               <Menu className="h-6 w-6" />
             </button>
@@ -640,7 +640,7 @@ export default function Navbar({
               onClick={() => setSearchOpen((open) => !open)}
               aria-label="পণ্য খুঁজুন"
               aria-expanded={searchOpen}
-              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F3E4B8]"
             >
               {searchOpen ? <X className="h-[22px] w-[22px]" /> : <Search className="h-[22px] w-[22px]" />}
             </button>
@@ -649,7 +649,7 @@ export default function Navbar({
               type="button"
               onClick={onOpenAccount}
               aria-label="আমার অ্যাকাউন্ট"
-              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F3E4B8]"
             >
               <UserRound className="h-[22px] w-[22px]" />
             </button>
@@ -658,7 +658,7 @@ export default function Navbar({
               type="button"
               onClick={onOpenCart}
               aria-label={`ব্যাগ (${cartCount})`}
-              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F2F5F1]"
+              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#103D29] transition hover:bg-[#F3E4B8]"
             >
               <ShoppingBag className="h-[22px] w-[22px]" />
               <span
@@ -674,7 +674,7 @@ export default function Navbar({
 
         {/* সার্চ — আইকনে চাপলে নামে */}
         {searchOpen && (
-          <div className="border-t border-[#ECE8DC] bg-white px-3 pb-3 pt-2 sm:px-6">
+          <div className="border-t border-[#ECE8DC] bg-[#FFF8E6] px-3 pb-3 pt-2 sm:px-6">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -683,7 +683,7 @@ export default function Navbar({
               }}
               className="relative mx-auto w-full max-w-[640px]"
             >
-              <div className="flex items-center rounded-full border border-[#D9DED7] bg-[#F7F8F5] pl-4 pr-1.5 focus-within:border-[#103D29] focus-within:bg-white">
+              <div className="flex items-center rounded-full border border-[#E4D0A0] bg-[#FBF1D8] pl-4 pr-1.5 focus-within:border-[#103D29] focus-within:bg-[#FFFDF5]">
                 <Search className="h-4 w-4 shrink-0 text-[#6b7a70]" />
                 <input
                   type="text"
@@ -704,7 +704,7 @@ export default function Navbar({
                     type="button"
                     onClick={() => setSearchQuery?.("")}
                     aria-label="মুছুন"
-                    className="mr-1 rounded-full p-1.5 text-[#6b7a70] hover:bg-[#E9EDE8]"
+                    className="mr-1 rounded-full p-1.5 text-[#6b7a70] hover:bg-[#EBD79F]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -720,7 +720,7 @@ export default function Navbar({
               {/* লাইভ সাজেশন — Banglish / বানান ভুল / সম্পর্কিত শব্দেও কাজ করে */}
               {suggestOpen && suggestions && (
                 <div
-                  className="absolute left-0 right-0 top-full z-[120] mt-2 overflow-hidden rounded-2xl border border-[#E3E8E1] bg-white shadow-[0_18px_40px_-16px_rgba(16,61,41,0.35)]"
+                  className="absolute left-0 right-0 top-full z-[120] mt-2 overflow-hidden rounded-2xl border border-[#E4D0A0] bg-[#FFF8E6] shadow-[0_18px_40px_-16px_rgba(16,61,41,0.35)]"
                   onMouseDown={(e) => e.preventDefault()}
                 >
                   {suggestions.length > 0 ? (
@@ -735,12 +735,12 @@ export default function Navbar({
                                 setSearchOpen(false);
                                 goToProducts();
                               }}
-                              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#F2F5F1]"
+                              className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-[#F3E4B8]"
                             >
                               <img
                                 src={product.image}
                                 alt=""
-                                className="h-10 w-10 shrink-0 rounded-lg border border-[#E3E8E1] object-cover"
+                                className="h-10 w-10 shrink-0 rounded-lg border border-[#E4D0A0] object-cover"
                               />
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm font-bold text-[#103D29]">{product.name}</span>
@@ -757,7 +757,7 @@ export default function Navbar({
                           setSearchOpen(false);
                           goToProducts();
                         }}
-                        className="w-full border-t border-[#ECEFEA] bg-[#F7F8F5] px-3 py-2 text-xs font-bold text-[#103D29] hover:bg-[#EEF2EC]"
+                        className="w-full border-t border-[#E4D0A0] bg-[#FBF1D8] px-3 py-2 text-xs font-bold text-[#103D29] hover:bg-[#EBD79F]"
                       >
                         সব ফলাফল দেখুন ({suggestions.length})
                       </button>
@@ -872,7 +872,7 @@ export default function Navbar({
       )}
 
       {/* COMPACT 3D CATEGORY MENU */}
-      <section className="relative z-30 bg-[#FAFAF6] border-b border-[#ECE8DC]">
+      <section className="relative z-30 bg-gradient-to-b from-[#FFF8E6] to-[#FBEFD0] border-b border-[#E8D7A8]">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 sm:py-3">
           <div className="text-center mb-2 sm:mb-3">
             <div className="inline-flex items-center gap-3">
@@ -931,7 +931,7 @@ export default function Navbar({
       </section>
 
       {/* BOTTOM NAVIGATION (আগের মতোই নিচে ফিক্সড) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-white border-t border-[#ECE8DC] shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[100] bg-[#FFF8E6] border-t border-[#E8D7A8] shadow-[0_-5px_20px_rgba(16,61,41,0.08)]">
         <div className="max-w-[1600px] mx-auto px-2 sm:px-5 py-2">
           <nav className="flex items-center justify-between gap-1 sm:gap-2 overflow-x-auto">
             {navItems.map((item) => {
