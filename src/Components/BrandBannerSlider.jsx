@@ -18,10 +18,10 @@ const categories = [
     english: "PURE ENZA PREMIUM RICE",
     description: "প্রতিদিনের খাবারে থাকুক বিশুদ্ধতার ছোঁয়া",
     images: [
-      "/rice-brand/khirkodom3.jpg",
-      "/rice-brand/khirkodom4.png.jpg",
+      "/rice-brand/banner-khirkodom29.jpg",
+      "/rice-brand/banner-khirkodom28.jpg",
       "/rice-brand/rice1.png.jpg",
-      "/rice-brand/rice2.png.jpg",
+      "/rice-brand/banner-nazirshah.jpg",
     ],
   },
   {
