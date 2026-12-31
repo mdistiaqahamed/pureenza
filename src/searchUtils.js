@@ -20,9 +20,9 @@ const CATEGORY_TERMS = {
 // পণ্য-নির্দিষ্ট শব্দ (id অনুযায়ী)
 const PRODUCT_TERMS = {
   1: "khir katari kheer khirkatari kirkatari katari kheerkatari খির কাটারি কাটারিভোগ",
-  2: "malai nazisha najisha nazirshail nazir malaai nazishal মালাই নাজিশা নাজির",
-  3: "khir godom gadam gadom gudom godam 29 kheer গদম",
-  4: "khir godom gadam gadom gudom godam 28 kheer গদম",
+  2: "malai nazisha najisha nazirshail nazir shah nazirshah malaai nazishal মালাই নাজিশা নাজির শাহ",
+  3: "khir godom kodom kadom gadam gadom gudom godam 29 kheer গদম কদম",
+  4: "khir godom kodom kadom gadam gadom gudom godam 28 kheer গদম কদম",
   5: "shorisha sorisha soriser shorsher shorser mustard sarisha shorisar sorsher kachi ghani সরিষা সরিষার",
   6: "olive oliv olib oyel olive-oil অলিভ",
   7: "kashmiri kasmiri kashmir কাশ্মীরি",

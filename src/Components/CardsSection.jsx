@@ -21,9 +21,9 @@ import {
 
 const IMAGE_PRODUCTS = [
   { id: 1, name: "খির কাটারি চাল", category: "rice", image: "/card/singlerice3.jpg", weight: "১ কেজি", price: 150, originalPrice: 180, inStock: false },
-  { id: 2, name: "মালাই নাজিশা চাল", category: "rice", image: "/card/singlerice2.jpg", weight: "১ কেজি", price: 135, originalPrice: 160, inStock: false },
-  { id: 3, name: "খির গদম ২৯ চাল", category: "rice", image: "/card/singlerice.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
-  { id: 4, name: "খির গদম ২৮ চাল", category: "rice", image: "/card/singlerice4.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
+  { id: 2, name: "মালাই নাজির শাহ চাল", category: "rice", image: "/card/nazirshah.jpg", weight: "১ কেজি", price: 135, originalPrice: 160, inStock: false },
+  { id: 3, name: "খির কদম ২৯ চাল", category: "rice", image: "/card/khirkodom29.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
+  { id: 4, name: "খির কদম ২৮ চাল", category: "rice", image: "/card/khirkodom28.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
   { id: 5, name: "সরিষার তেল", category: "oil", image: "/card/cardoil.jpg", weight: "১ লিটার", price: 360, originalPrice: 420, inStock: false },
   { id: 6, name: "অলিভ অয়েল", category: "oil", image: "/card/oliveoil.jpg", weight: "১ লিটার", price: 1250, originalPrice: 1450, inStock: false },
   { id: 7, name: "কাশ্মীরি মরিচের গুঁড়া", category: "chili", image: "/card/singlechilli.jpg", weight: "৫০০ গ্রাম", price: 450, originalPrice: 500, inStock: false },
