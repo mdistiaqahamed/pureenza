@@ -780,6 +780,8 @@ function Overview({ orders, stock, openOrders, go }) {
 function Stock({ stock, reload }) {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const [q, setQ] = useState("");
+
   const save = async (e, product) => {
     e.preventDefault();
     const form = e.target;
@@ -788,25 +790,67 @@ function Stock({ stock, reload }) {
       await api(`stock/${product._id}`, { method: "PATCH", body: JSON.stringify({
         type: form.type.value, quantity: Number(form.quantity.value) }) });
       form.reset();
-      setMessage(`${product.name}: স্টক আপডেট হয়েছে।`);
+      setMessage(`${product.name}: মজুদ আপডেট হয়েছে।`);
       await reload();
     } catch (err) { setMessage(err.message); }
     setBusy("");
   };
+
+  const toggle = async (product) => {
+    const next = product.inStock === false;
+    setBusy(product._id);
+    try {
+      await api(`stock/${product._id}/availability`, { method: "PATCH", body: JSON.stringify({ inStock: next }) });
+      setMessage(`${product.name}: ${next ? "স্টকে আছে" : "স্টক আউট"} করা হয়েছে। সাইটে কয়েক সেকেন্ডে বদলে যাবে।`);
+      await reload();
+    } catch (err) { setMessage(err.message); }
+    setBusy("");
+  };
+
+  const list = stock.products.filter((p) => !q.trim() || (p.name || "").toLowerCase().includes(q.trim().toLowerCase()));
+  const outCount = stock.products.filter((p) => p.inStock === false).length;
+
   return (
     <section className={card}>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-black">স্টক ম্যানেজমেন্ট</h2>
+        <span className="rounded-full bg-[#f3e4b8] px-3 py-1 text-xs font-bold">
+          মোট {stock.products.length.toLocaleString("bn-BD")}টি পণ্য · স্টক আউট {outCount.toLocaleString("bn-BD")}টি
+        </span>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="পণ্য খুঁজুন" className={`${field} ml-auto w-48`} />
+      </div>
+      <p className="mb-3 text-xs">"স্টক আউট" বাটন চাপলে সাইটে পণ্যটির কেনার বাটন বন্ধ হয়ে যায়, অর্ডারও নেওয়া যায় না। আবার চাপলে চালু হয়।</p>
       {message && <p role="status" className="mb-3 text-sm font-bold">{message}</p>}
-      {!stock.products.length && <p className="text-sm">কোনো পণ্য নেই। আগে "পণ্য" থেকে যোগ করুন।</p>}
-      {stock.products.map((p) => (
-        <form key={p._id} onSubmit={(e) => save(e, p)} className="flex flex-wrap items-center gap-2 border-b border-[#f0e7d0] py-3">
-          <span className="min-w-[180px] flex-1 text-sm">{p.name}<b className="ml-2">মজুদ: {Number(p.stock || 0).toLocaleString("bn-BD")}</b></span>
-          <select name="type" className={field}>
-            <option value="IN">যোগ</option><option value="OUT">বাদ</option><option value="ADJUSTMENT">মোট ঠিক করুন</option>
-          </select>
-          <input name="quantity" type="number" min="0" required placeholder="পরিমাণ" className={`${field} w-28`} />
-          <button disabled={busy === p._id} className={button}>সেভ</button>
-        </form>
-      ))}
+      {!list.length && <p className="text-sm">কোনো পণ্য পাওয়া যায়নি।</p>}
+      {list.map((p) => {
+        const out = p.inStock === false;
+        return (
+          <div key={p._id} className="flex flex-wrap items-center gap-2 border-b border-[#f0e7d0] py-3">
+            {p.image && <img src={p.image} alt="" loading="lazy" className="h-12 w-12 rounded-lg object-cover" />}
+            <span className="min-w-[160px] flex-1 text-sm">
+              <b>{p.name}</b>
+              <span className="ml-2 text-xs">{p.weight}</span>
+              {!p.builtin && <b className="ml-2 text-xs">মজুদ: {Number(p.stock || 0).toLocaleString("bn-BD")}</b>}
+            </span>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${out ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}`}>
+              {out ? "স্টক আউট" : "স্টকে আছে"}
+            </span>
+            <button type="button" disabled={busy === p._id} onClick={() => toggle(p)}
+              className={`rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-50 ${out ? "bg-[#103d29] text-white" : "border border-rose-300 bg-rose-50 text-rose-700"}`}>
+              {out ? "স্টকে আনুন" : "স্টক আউট করুন"}
+            </button>
+            {!p.builtin && (
+              <form onSubmit={(e) => save(e, p)} className="flex items-center gap-2">
+                <select name="type" className={field}>
+                  <option value="IN">যোগ</option><option value="OUT">বাদ</option><option value="ADJUSTMENT">মোট ঠিক করুন</option>
+                </select>
+                <input name="quantity" type="number" min="0" required placeholder="পরিমাণ" className={`${field} w-24`} />
+                <button disabled={busy === p._id} className={button}>সেভ</button>
+              </form>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

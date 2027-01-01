@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { API_URL } from "./api";
 import { DUMMY_PRODUCTS, buildStoreProduct } from "./Components/CardsSection";
 
@@ -9,6 +9,25 @@ import { DUMMY_PRODUCTS, buildStoreProduct } from "./Components/CardsSection";
 */
 
 const CACHE_KEY = "peStoreProducts";
+const FLAGS_KEY = "peStoreFlags";
+
+// অ্যাডমিন থেকে বদলানো স্টক-অবস্থা কোডের বিল্ট-ইন পণ্যের ওপর বসায়
+function applyFlags(list, flags) {
+  if (!flags) return list;
+  return list.map((product) => {
+    const flag = flags[String(product.id)];
+    if (typeof flag !== "boolean" || String(product.id).startsWith("db-")) return product;
+    return { ...product, inStock: flag ? undefined : false };
+  });
+}
+
+function readFlags() {
+  try {
+    return JSON.parse(localStorage.getItem(FLAGS_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
 
 // Admin-এর ক্যাটাগরি (বাংলা) → সাইটের ফিল্টার কী
 const CATEGORY_KEYS = {
@@ -37,6 +56,7 @@ function fromDb(item) {
     weight: item.weight,
     price,
     originalPrice: originalPrice > price ? originalPrice : undefined,
+    inStock: item.inStock !== false,
   });
 }
 
@@ -75,12 +95,29 @@ function writeCache(list) {
 }
 
 export default function useStoreProducts() {
-  const [products, setProducts] = useState(() => readCache() || DUMMY_PRODUCTS);
+  const [baseProducts, setProducts] = useState(() => readCache() || DUMMY_PRODUCTS);
+  const [flags, setFlags] = useState(readFlags);
+  const products = useMemo(() => applyFlags(baseProducts, flags), [baseProducts, flags]);
 
   useEffect(() => {
     if (!API_URL) return undefined;
 
     const controller = new AbortController();
+
+    fetch(`${API_URL}/api/store-flags`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!data?.success || !data.builtin) return;
+        try {
+          localStorage.setItem(FLAGS_KEY, JSON.stringify(data.builtin));
+        } catch {
+          // জমা রাখা না গেলেও সাইট ঠিকই চলবে
+        }
+        setFlags(data.builtin);
+      })
+      .catch(() => {
+        // সার্ভার না পেলে কোডের ডিফল্ট অবস্থাই থাকে
+      });
 
     fetch(`${API_URL}/api/products`, { signal: controller.signal })
       .then((response) => response.json())

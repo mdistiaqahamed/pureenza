@@ -116,6 +116,11 @@ const productSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // false হলে সাইটে "স্টক আউট" দেখায় ও অর্ডার নেওয়া যায় না
+    inStock: {
+      type: Boolean,
+      default: true,
+    },
     weight: {
       type: String,
       required: true,
@@ -282,6 +287,17 @@ const Order = mongoose.models.Order || mongoose.model("Order", orderSchema);
 const StockMovement =
   mongoose.models.StockMovement ||
   mongoose.model("StockMovement", stockMovementSchema);
+
+// কোডে থাকা ১২টি বিল্ট-ইন পণ্যের "স্টকে আছে/স্টক আউট" অবস্থা (অ্যাডমিন থেকে বদলানো যায়)
+const StoreFlag =
+  mongoose.models.StoreFlag ||
+  mongoose.model(
+    "StoreFlag",
+    new mongoose.Schema(
+      { productKey: { type: String, required: true, unique: true }, inStock: { type: Boolean, default: true } },
+      { timestamps: true }
+    )
+  );
 
 /* =========================================
 4. COMMON HELPERS
@@ -859,25 +875,93 @@ app.get("/api/admin/customers/:phone", requireAdmin, async (req, res) => {
 // ADMIN: GET STOCK SUMMARY
 app.get("/api/admin/stock", requireAdmin, async (req, res) => {
   try {
-    const products = await Product.find()
-      .select("name category stock price weight image")
+    const dbProducts = await Product.find()
+      .select("name category stock price weight image inStock")
       .sort({ name: 1 })
       .lean();
 
-    const lowStock = products.filter(
-      (product) => Number(product.stock) <= 5
+    const dbNames = new Set(dbProducts.map((p) => String(p.name || "").trim()));
+
+    // কোডের ১২টি বিল্ট-ইন পণ্য (ডাটাবেসে একই নামের পণ্য থাকলে বাদ)
+    const builtins = [...BUILTIN_PRICES.entries()]
+      .filter(([, p]) => !dbNames.has(String(p.name).trim()))
+      .map(([id, p]) => ({
+        _id: `b-${id}`,
+        builtin: true,
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        weight: p.weight,
+        image: p.image,
+        stock: null,
+        inStock: !p.outOfStock,
+      }));
+
+    const products = [
+      ...builtins,
+      ...dbProducts.map((p) => ({ ...p, inStock: p.inStock !== false })),
+    ];
+
+    const lowStock = dbProducts.filter(
+      (product) => product.inStock !== false && Number(product.stock) <= 5
     );
 
     res.json({
       success: true,
       totalProducts: products.length,
       lowStockCount: lowStock.length,
+      outOfStockCount: products.filter((p) => !p.inStock).length,
       products,
       lowStock,
     });
   } catch (error) {
     sendError(res, error, "Could not load stock");
   }
+});
+
+// ADMIN: পণ্য "স্টকে আছে / স্টক আউট" করা (কোডের বিল্ট-ইন পণ্য বা ডাটাবেসের পণ্য — দুটোই)
+app.patch("/api/admin/stock/:productId/availability", requireAdmin, async (req, res) => {
+  try {
+    const { inStock } = req.body;
+    if (typeof inStock !== "boolean") {
+      return res.status(400).json({ success: false, error: "inStock সত্য/মিথ্যা হতে হবে" });
+    }
+
+    const key = String(req.params.productId);
+
+    if (key.startsWith("b-")) {
+      const id = key.slice(2);
+      const item = BUILTIN_PRICES.get(id);
+      if (!item) return res.status(404).json({ success: false, error: "Product not found" });
+
+      await StoreFlag.findOneAndUpdate(
+        { productKey: id },
+        { productKey: id, inStock },
+        { upsert: true, new: true }
+      );
+      item.outOfStock = !inStock;
+      return res.json({ success: true, id: key, inStock });
+    }
+
+    if (!validId(key)) {
+      return res.status(400).json({ success: false, error: "Invalid product ID" });
+    }
+
+    const product = await Product.findByIdAndUpdate(key, { inStock }, { new: true });
+    if (!product) return res.status(404).json({ success: false, error: "Product not found" });
+
+    res.json({ success: true, id: key, inStock: product.inStock });
+  } catch (error) {
+    sendError(res, error, "Could not update availability");
+  }
+});
+
+// PUBLIC: সাইট এখান থেকে বিল্ট-ইন পণ্যের স্টক-অবস্থা জানে
+app.get("/api/store-flags", (req, res) => {
+  const builtin = {};
+  for (const [id, p] of BUILTIN_PRICES.entries()) builtin[id] = !p.outOfStock;
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, builtin });
 });
 
 // ADMIN: ADD / REMOVE / SET STOCK
@@ -987,6 +1071,21 @@ app.get("/api/admin/stock/history", requireAdmin, async (req, res) => {
    ব্রাউজার থেকে আসা দাম বিশ্বাস করা হয় না: প্রতিটি পণ্যের আসল দাম সার্ভার নিজে বের করে মেলায়।
    বিল্ট-ইন পণ্য: কোডের তালিকা। পণ্য-ম্যানেজারে যোগ করা পণ্য: ডেটাবেস। */
 const BUILTIN_PRICES = loadBuiltinPrices();
+
+// সার্ভার চালু হলে অ্যাডমিনের সেভ করা স্টক-অবস্থা কোডের ডিফল্টের ওপর বসায়
+async function applyStoreFlags() {
+  try {
+    const flags = await StoreFlag.find().lean();
+    for (const flag of flags) {
+      const item = BUILTIN_PRICES.get(flag.productKey);
+      if (item) item.outOfStock = !flag.inStock;
+    }
+  } catch (error) {
+    console.warn("Store flags could not be loaded:", error.message);
+  }
+}
+if (mongoose.connection.readyState === 1) applyStoreFlags();
+else mongoose.connection.once("open", applyStoreFlags);
 const ORDER_DELIVERY_CHARGE = 60;
 
 const priceCheckError = (message) => ({ error: message });
@@ -1009,8 +1108,9 @@ async function verifyCartItems(cartItems) {
     if (id.startsWith("db-")) {
       const dbId = id.slice(3);
       if (!validId(dbId)) return priceCheckError("একটি পণ্য খুঁজে পাওয়া যায়নি। পেজ রিফ্রেশ করুন।");
-      const found = await Product.findById(dbId).select("name price");
+      const found = await Product.findById(dbId).select("name price inStock");
       if (!found) return priceCheckError("একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার অর্ডার করুন।");
+      if (found.inStock === false) return priceCheckError(`"${found.name}" এখন স্টক আউট। ব্যাগ থেকে সরিয়ে আবার চেষ্টা করুন।`);
       trusted = { name: found.name, price: Number(found.price) };
     } else if (BUILTIN_PRICES.size > 0) {
       trusted = BUILTIN_PRICES.get(id) || null;
