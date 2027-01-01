@@ -1693,7 +1693,7 @@ app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
     }
 
     const deliveredOrders = await Order.find({
-      status: "Delivered",
+      status: { $ne: "Cancelled" },
       createdAt: {
         $gte: range.start,
         $lte: range.end,
@@ -1706,6 +1706,15 @@ app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
     );
 
     const totalOrders = deliveredOrders.length;
+    const deliveredOnly = deliveredOrders.filter((o) => o.status === "Delivered");
+    const deliveredSales = deliveredOnly.reduce(
+      (sum, order) => sum + Number(order.totalPrice || 0),
+      0
+    );
+    const statusCounts = await Order.aggregate([
+      { $match: { createdAt: { $gte: range.start, $lte: range.end } } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]);
 
     let knownCost = 0;
     let costDataComplete = true;
@@ -1733,7 +1742,7 @@ app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
     const dailySales = await Order.aggregate([
       {
         $match: {
-          status: "Delivered",
+          status: { $ne: "Cancelled" },
           createdAt: {
             $gte: range.start,
             $lte: range.end,
@@ -1746,6 +1755,7 @@ app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
             $dateToString: {
               format: "%Y-%m-%d",
               date: "$createdAt",
+              timezone: "Asia/Dhaka",
             },
           },
           sales: {
@@ -1768,6 +1778,9 @@ app.get("/api/admin/sales-report", requireAdmin, async (req, res) => {
       report: {
         totalSales,
         totalOrders,
+        deliveredSales,
+        deliveredOrders: deliveredOnly.length,
+        statusCounts: Object.fromEntries(statusCounts.map((x) => [x._id, x.count])),
         averageOrderValue: totalOrders > 0 ? totalSales / totalOrders : 0,
         grossProfit,
         profitAvailable: costDataComplete,

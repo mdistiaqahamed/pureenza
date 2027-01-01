@@ -641,7 +641,7 @@ async function api(path, options = {}) {
 }
 
 function SalesChart({ data }) {
-  if (!data.length) return <p className="py-12 text-center text-sm">এই সময়ে কোনো ডেলিভারি হওয়া বিক্রি নেই।</p>;
+  if (!data.length) return <p className="py-12 text-center text-sm">এই সময়ে কোনো বিক্রি নেই।</p>;
   return (
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data}>
@@ -675,7 +675,7 @@ function Overview({ orders, stock, openOrders, go }) {
   const stats = (a, b) => {
     const list = orders.filter((o) => inRange(o, a, b));
     return {
-      sales: list.filter((o) => o.status === "Delivered").reduce((t, o) => t + Number(o.totalPrice || 0), 0),
+      sales: list.filter((o) => o.status !== "Cancelled").reduce((t, o) => t + Number(o.totalPrice || 0), 0),
       orders: list.length,
       customers: Object.values(first).filter((d) => d >= a && d <= b).length,
     };
@@ -686,7 +686,7 @@ function Overview({ orders, stock, openOrders, go }) {
   const chart = Number.isFinite(length) ? [...Array(Math.min(length, 366))].map((_, i) => {
     const d = dayKey(start + i * 864e5);
     return { day: bn(Number(d.slice(8))), sales: orders
-      .filter((o) => o.status === "Delivered" && dayKey(o.createdAt) === d)
+      .filter((o) => o.status !== "Cancelled" && dayKey(o.createdAt) === d)
       .reduce((t, o) => t + Number(o.totalPrice || 0), 0) };
   }) : [];
 
@@ -893,12 +893,19 @@ function Reports() {
       {!report && !error && <p className="text-sm">লোড হচ্ছে…</p>}
       {report && <>
         <div className="grid gap-3 sm:grid-cols-4">
-          {[["মোট বিক্রি", formatPrice(report.totalSales)], ["অর্ডার", Number(report.totalOrders).toLocaleString("bn-BD")],
+          {[["মোট বিক্রি (বাতিল বাদে)", formatPrice(report.totalSales)], ["অর্ডার (বাতিল বাদে)", Number(report.totalOrders).toLocaleString("bn-BD")],
             ["গড় অর্ডার", formatPrice(Math.round(report.averageOrderValue))],
-            ["মোট লাভ", report.profitAvailable ? formatPrice(report.grossProfit) : "ক্রয়মূল্য অসম্পূর্ণ"]].map(([k, v]) => (
+            ["মোট লাভ", report.profitAvailable ? formatPrice(report.grossProfit) : "ক্রয়মূল্য দেওয়া নেই"]].map(([k, v]) => (
             <p key={k} className="rounded-xl bg-[#f6eedb] p-4 text-sm">{k}<b className="mt-1 block text-xl">{v}</b></p>
           ))}
         </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full bg-emerald-100 px-3 py-1">ডেলিভারি হয়েছে: {bn(report.deliveredOrders)} টি · {formatPrice(report.deliveredSales || 0)}</span>
+          {Object.entries(report.statusCounts || {}).map(([k, v]) => (
+            <span key={k} className="rounded-full bg-[#f6eedb] px-3 py-1">{k}: {bn(v)}</span>
+          ))}
+        </div>
+        {!report.profitAvailable && <p className="text-xs text-[#7a6a45]">লাভ দেখাতে প্রতিটি পণ্যে ক্রয়মূল্য (costPrice) দেওয়া লাগবে।</p>}
         <SalesChart data={rows} />
       </>}
     </section>
