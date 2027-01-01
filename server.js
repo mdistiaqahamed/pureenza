@@ -294,7 +294,14 @@ const StoreFlag =
   mongoose.model(
     "StoreFlag",
     new mongoose.Schema(
-      { productKey: { type: String, required: true, unique: true }, inStock: { type: Boolean, default: true } },
+      {
+        productKey: { type: String, required: true, unique: true },
+        inStock: { type: Boolean, default: true },
+        // মজুদের পরিমাণ (কেজি/লিটার)। null = গণনা হচ্ছে না। অর্ডার এলে নিজে থেকে কমে
+        qty: { type: Number, default: null },
+        // মজুদ শূন্য হয়ে নিজে থেকে স্টক আউট হয়েছে কি না (মজুদ বাড়লে নিজে থেকে চালু হবে)
+        autoOut: { type: Boolean, default: false },
+      },
       { timestamps: true }
     )
   );
@@ -893,7 +900,9 @@ app.get("/api/admin/stock", requireAdmin, async (req, res) => {
         price: p.price,
         weight: p.weight,
         image: p.image,
-        stock: null,
+        stock: typeof p.qty === "number" ? p.qty : null,
+        unitLabel: parseUnit(p.weight).label,
+        packs: typeof p.qty === "number" ? Math.max(0, Math.floor(p.qty / parseUnit(p.weight).value + 1e-9)) : null,
         inStock: !p.outOfStock,
       }));
 
@@ -936,7 +945,7 @@ app.patch("/api/admin/stock/:productId/availability", requireAdmin, async (req, 
 
       await StoreFlag.findOneAndUpdate(
         { productKey: id },
-        { productKey: id, inStock },
+        { productKey: id, inStock, autoOut: false },
         { upsert: true, new: true }
       );
       item.outOfStock = !inStock;
@@ -959,15 +968,62 @@ app.patch("/api/admin/stock/:productId/availability", requireAdmin, async (req, 
 // PUBLIC: সাইট এখান থেকে বিল্ট-ইন পণ্যের স্টক-অবস্থা জানে
 app.get("/api/store-flags", (req, res) => {
   const builtin = {};
-  for (const [id, p] of BUILTIN_PRICES.entries()) builtin[id] = !p.outOfStock;
+  const left = {};
+  for (const [id, p] of BUILTIN_PRICES.entries()) {
+    builtin[id] = !p.outOfStock;
+    if (typeof p.qty === "number") left[id] = Math.max(0, Math.floor(p.qty / parseUnit(p.weight).value + 1e-9));
+  }
   res.set("Cache-Control", "no-store");
-  res.json({ success: true, builtin });
+  res.json({ success: true, builtin, left });
 });
 
 // ADMIN: ADD / REMOVE / SET STOCK
 app.patch("/api/admin/stock/:productId", requireAdmin, async (req, res) => {
   try {
     const { type, quantity, note = "" } = req.body;
+
+    // কোডের বিল্ট-ইন পণ্য: মজুদ কেজি/লিটারে (ইতিহাস জমা হয় না)
+    if (String(req.params.productId).startsWith("b-")) {
+      const key = String(req.params.productId).slice(2);
+      const base = BUILTIN_PRICES.get(key);
+      if (!base) return res.status(404).json({ success: false, error: "Product not found" });
+
+      const existing = await StoreFlag.findOne({ productKey: key }).lean();
+      const prev = typeof existing?.qty === "number" ? existing.qty : null;
+      const amount = Number(quantity);
+      let next;
+
+      if (type === "UNTRACK") {
+        next = null;
+      } else {
+        if (!["IN", "OUT", "ADJUSTMENT"].includes(type) || !Number.isFinite(amount) || amount < 0 || (type !== "ADJUSTMENT" && amount === 0)) {
+          return res.status(400).json({ success: false, error: "পরিমাণ ঠিক নেই" });
+        }
+        if (type === "ADJUSTMENT") next = amount;
+        else if (prev === null) return res.status(400).json({ success: false, error: "আগে \"মোট ঠিক করুন\" দিয়ে মজুদ সেট করুন।" });
+        else if (type === "IN") next = prev + amount;
+        else {
+          if (amount > prev) return res.status(400).json({ success: false, error: "পর্যাপ্ত স্টক নেই।" });
+          next = prev - amount;
+        }
+      }
+
+      const update = { productKey: key, qty: next };
+      if (next !== null && next <= 0) {
+        update.inStock = false;
+        update.autoOut = true;
+      } else if (next !== null && next > 0 && (existing?.autoOut || existing?.inStock === false)) {
+        // মজুদ বসালে স্টক আউট অবস্থা থেকে নিজে থেকে চালু হয়
+        update.inStock = true;
+        update.autoOut = false;
+      }
+
+      const saved = await StoreFlag.findOneAndUpdate({ productKey: key }, update, { upsert: true, new: true });
+      base.qty = typeof saved.qty === "number" ? saved.qty : null;
+      base.outOfStock = !saved.inStock;
+
+      return res.json({ success: true, message: "Stock updated successfully", qty: base.qty, inStock: saved.inStock });
+    }
 
     if (!validId(req.params.productId)) {
       return res.status(400).json({
@@ -1072,13 +1128,40 @@ app.get("/api/admin/stock/history", requireAdmin, async (req, res) => {
    বিল্ট-ইন পণ্য: কোডের তালিকা। পণ্য-ম্যানেজারে যোগ করা পণ্য: ডেটাবেস। */
 const BUILTIN_PRICES = loadBuiltinPrices();
 
-// সার্ভার চালু হলে অ্যাডমিনের সেভ করা স্টক-অবস্থা কোডের ডিফল্টের ওপর বসায়
+// "১ কেজি" → {value: 1, label: "কেজি"}, "৫০০ গ্রাম" → {value: 0.5, label: "কেজি"}, "১ লিটার"/"৫০০ মিলি" → লিটার
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+function parseUnit(weight) {
+  const text = String(weight || "").replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)));
+  const num = Number((text.match(/[\d.]+/) || ["1"])[0]) || 1;
+  if (/মিলি|ml/i.test(text)) return { value: num / 1000, label: "লিটার" };
+  if (/লিটার|litre|liter/i.test(text)) return { value: num, label: "লিটার" };
+  if (/গ্রাম|gm|gram/i.test(text)) return { value: num / 1000, label: "কেজি" };
+  return { value: num, label: "কেজি" };
+}
+
+// প্রথমবার চালুর মজুদ (কেজি/লিটার): সরিষার তেল ৪০, মহিষের দুধের ঘি ২০। এরপর অ্যাডমিন থেকেই বদলাবে।
+const INITIAL_QTY = { 5: 40, 9: 20 };
+
 async function applyStoreFlags() {
   try {
+    for (const [key, qty] of Object.entries(INITIAL_QTY)) {
+      try {
+        await StoreFlag.updateOne(
+          { productKey: key, qty: { $exists: false } },
+          { $set: { qty, inStock: true, autoOut: false } },
+          { upsert: true }
+        );
+      } catch (error) {
+        if (error?.code !== 11000) throw error; // আগে থেকেই সেট করা আছে
+      }
+    }
+
     const flags = await StoreFlag.find().lean();
     for (const flag of flags) {
       const item = BUILTIN_PRICES.get(flag.productKey);
-      if (item) item.outOfStock = !flag.inStock;
+      if (!item) continue;
+      item.qty = typeof flag.qty === "number" ? flag.qty : null;
+      item.outOfStock = !flag.inStock;
     }
   } catch (error) {
     console.warn("Store flags could not be loaded:", error.message);
@@ -1086,6 +1169,64 @@ async function applyStoreFlags() {
 }
 if (mongoose.connection.readyState === 1) applyStoreFlags();
 else mongoose.connection.once("open", applyStoreFlags);
+
+// অর্ডার এলে মজুদ কমায়। পর্যাপ্ত না থাকলে আগের কমানো ফিরিয়ে দিয়ে ত্রুটি দেয়।
+async function reserveStock(items) {
+  const done = [];
+  for (const it of items) {
+    const base = BUILTIN_PRICES.get(String(it.id));
+    if (!base) continue;
+    const need = parseUnit(base.weight).value * Number(it.quantity);
+
+    const doc = await StoreFlag.findOneAndUpdate(
+      { productKey: String(it.id), qty: { $gte: need } },
+      { $inc: { qty: -need } },
+      { new: true }
+    );
+
+    if (!doc) {
+      const current = await StoreFlag.findOne({ productKey: String(it.id) }).lean();
+      if (current && typeof current.qty === "number") {
+        await releaseStock(done);
+        const unit = parseUnit(base.weight);
+        const packs = Math.max(0, Math.floor(current.qty / unit.value + 1e-9));
+        return {
+          error: packs > 0
+            ? `"${base.name}" এখন মাত্র ${packs}টি আছে। পরিমাণ কমিয়ে আবার চেষ্টা করুন।`
+            : `"${base.name}" এখন স্টক আউট। ব্যাগ থেকে সরিয়ে আবার চেষ্টা করুন।`,
+        };
+      }
+      continue; // মজুদ গণনা হচ্ছে না — আটকানো হবে না
+    }
+
+    done.push({ id: it.id, quantity: it.quantity });
+    base.qty = doc.qty;
+    if (doc.qty <= 1e-9) {
+      await StoreFlag.updateOne({ productKey: String(it.id) }, { inStock: false, autoOut: true });
+      base.outOfStock = true;
+    }
+  }
+  return { ok: true, done };
+}
+
+async function releaseStock(items) {
+  for (const it of items) {
+    const base = BUILTIN_PRICES.get(String(it.id));
+    if (!base) continue;
+    const back = parseUnit(base.weight).value * Number(it.quantity);
+    const doc = await StoreFlag.findOneAndUpdate(
+      { productKey: String(it.id), qty: { $ne: null } },
+      { $inc: { qty: back } },
+      { new: true }
+    );
+    if (!doc) continue;
+    base.qty = doc.qty;
+    if (doc.autoOut && doc.qty > 0) {
+      await StoreFlag.updateOne({ productKey: String(it.id) }, { inStock: true, autoOut: false });
+      base.outOfStock = false;
+    }
+  }
+}
 const ORDER_DELIVERY_CHARGE = 60;
 
 const priceCheckError = (message) => ({ error: message });
@@ -1235,7 +1376,14 @@ app.post("/api/orders/confirm", async (req, res) => {
 
     const signedIn = await readCustomer(req);
 
-    const newOrder = await Order.create({
+    const reserved = await reserveStock(checked.items);
+    if (reserved.error) {
+      return res.status(409).json({ success: false, error: reserved.error });
+    }
+
+    let newOrder;
+    try {
+      newOrder = await Order.create({
       uid: signedIn?.uid || "",
       email: signedIn?.email || "",
       customerName: String(customerName).trim(),
@@ -1252,6 +1400,10 @@ app.post("/api/orders/confirm", async (req, res) => {
         },
       ],
     });
+    } catch (error) {
+      await releaseStock(reserved.done);
+      throw error;
+    }
 
     // অপেক্ষা না করে পাঠানো হয়, যাতে গ্রাহকের রিসিপ্ট দেরি না হয়
     notifyTelegramOrder(newOrder);
@@ -1499,6 +1651,8 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
       });
     }
 
+    const wasCancelled = order.status === "Cancelled";
+
     order.status = status;
     order.statusHistory.push({
       status,
@@ -1507,6 +1661,11 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
     });
 
     await order.save();
+
+    // অর্ডার বাতিল হলে মজুদ ফেরত যায়
+    if (status === "Cancelled" && !wasCancelled) {
+      await releaseStock(order.cartItems || []);
+    }
 
     res.json({
       success: true,

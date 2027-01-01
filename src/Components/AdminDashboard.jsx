@@ -787,6 +787,7 @@ function Stock({ stock, reload }) {
     const form = e.target;
     setBusy(product._id);
     try {
+      if (form.type.value !== "UNTRACK" && form.quantity.value === "") throw new Error("পরিমাণ লিখুন।");
       await api(`stock/${product._id}`, { method: "PATCH", body: JSON.stringify({
         type: form.type.value, quantity: Number(form.quantity.value) }) });
       form.reset();
@@ -819,7 +820,7 @@ function Stock({ stock, reload }) {
         </span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="পণ্য খুঁজুন" className={`${field} ml-auto w-48`} />
       </div>
-      <p className="mb-3 text-xs">"স্টক আউট" বাটন চাপলে সাইটে পণ্যটির কেনার বাটন বন্ধ হয়ে যায়, অর্ডারও নেওয়া যায় না। আবার চাপলে চালু হয়।</p>
+      <p className="mb-3 text-xs">মজুদ (কেজি/লিটার) বসালে অর্ডার এলে নিজে থেকে কমবে, শেষ হলে নিজে থেকে "স্টক আউট" হবে, বাতিল অর্ডারে ফেরত আসবে। চাইলে "স্টক আউট" বাটন দিয়ে হাতেও বন্ধ করা যায়।</p>
       {message && <p role="status" className="mb-3 text-sm font-bold">{message}</p>}
       {!list.length && <p className="text-sm">কোনো পণ্য পাওয়া যায়নি।</p>}
       {list.map((p) => {
@@ -831,6 +832,11 @@ function Stock({ stock, reload }) {
               <b>{p.name}</b>
               <span className="ml-2 text-xs">{p.weight}</span>
               {!p.builtin && <b className="ml-2 text-xs">মজুদ: {Number(p.stock || 0).toLocaleString("bn-BD")}</b>}
+              {p.builtin && (
+                <b className="ml-2 text-xs">
+                  {p.stock === null ? "মজুদ গণনা হচ্ছে না" : `মজুদ: ${Number(p.stock).toLocaleString("bn-BD", { maximumFractionDigits: 2 })} ${p.unitLabel} (${Number(p.packs).toLocaleString("bn-BD")}টি বিক্রি করা যাবে)`}
+                </b>
+              )}
             </span>
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${out ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}`}>
               {out ? "স্টক আউট" : "স্টকে আছে"}
@@ -839,15 +845,14 @@ function Stock({ stock, reload }) {
               className={`rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-50 ${out ? "bg-[#103d29] text-white" : "border border-rose-300 bg-rose-50 text-rose-700"}`}>
               {out ? "স্টকে আনুন" : "স্টক আউট করুন"}
             </button>
-            {!p.builtin && (
-              <form onSubmit={(e) => save(e, p)} className="flex items-center gap-2">
-                <select name="type" className={field}>
-                  <option value="IN">যোগ</option><option value="OUT">বাদ</option><option value="ADJUSTMENT">মোট ঠিক করুন</option>
-                </select>
-                <input name="quantity" type="number" min="0" required placeholder="পরিমাণ" className={`${field} w-24`} />
-                <button disabled={busy === p._id} className={button}>সেভ</button>
-              </form>
-            )}
+            <form onSubmit={(e) => save(e, p)} className="flex items-center gap-2">
+              <select name="type" className={field}>
+                <option value="IN">যোগ</option><option value="OUT">বাদ</option><option value="ADJUSTMENT">মোট ঠিক করুন</option>
+                {p.builtin && <option value="UNTRACK">গণনা বন্ধ</option>}
+              </select>
+              <input name="quantity" type="number" min="0" step="any" placeholder={p.builtin ? `পরিমাণ (${p.unitLabel})` : "পরিমাণ"} className={`${field} w-32`} />
+              <button disabled={busy === p._id} className={button}>সেভ</button>
+            </form>
           </div>
         );
       })}

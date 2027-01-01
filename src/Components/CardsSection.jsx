@@ -24,7 +24,7 @@ const IMAGE_PRODUCTS = [
   { id: 2, name: "মালাই নাজির শাহ চাল", category: "rice", image: "/card/nazirshah.jpg", weight: "১ কেজি", price: 135, originalPrice: 160, inStock: false },
   { id: 3, name: "খির কদম ২৯ চাল", category: "rice", image: "/card/khirkodom29.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
   { id: 4, name: "খির কদম ২৮ চাল", category: "rice", image: "/card/khirkodom28.jpg", weight: "১ কেজি", price: 145, originalPrice: 175, inStock: false },
-  { id: 5, name: "সরিষার তেল", category: "oil", image: "/card/cardoil.jpg", weight: "১ লিটার", price: 360, originalPrice: 420, inStock: false },
+  { id: 5, name: "সরিষার তেল", category: "oil", image: "/card/cardoil.jpg", weight: "১ লিটার", price: 360, originalPrice: 420 },
   { id: 6, name: "অলিভ অয়েল", category: "oil", image: "/card/oliveoil.jpg", weight: "১ লিটার", price: 1250, originalPrice: 1450, inStock: false },
   { id: 7, name: "কাশ্মীরি মরিচের গুঁড়া", category: "chili", image: "/card/singlechilli.jpg", weight: "৫০০ গ্রাম", price: 450, originalPrice: 500, inStock: false },
   { id: 8, name: "হলুদের গুঁড়া", category: "turmeric", image: "/card/singleturmeric.jpg", weight: "৫০০ গ্রাম", price: 280, originalPrice: 320, inStock: false },
