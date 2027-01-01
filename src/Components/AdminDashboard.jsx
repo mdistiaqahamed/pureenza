@@ -1,46 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useEffect, useMemo, useState } from "react";
+import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { API_URL } from "../api";
 import ProductManagement from "./ProductManagement";
 import CategoryManagement from "./CategoryManagement";
 import CustomerManagement from "./CustomerManagement";
 
-import {
-  LayoutDashboard,
-  ShoppingBag,
-  Package,
-  Tags,
-  Users,
-  Star,
-  Warehouse,
-  TicketPercent,
-  Image,
-  ChartNoAxesCombined,
-  FileText,
-  Settings,
-  Menu,
-  Search,
-  Bell,
-  CalendarDays,
-  ChevronDown,
-  ShoppingCart,
-  TrendingUp,
-  Box,
-  UserRound,
-  Leaf,
-  MoreHorizontal,
-  LogOut,
-  X,
-  RefreshCw,
-  Eye,
-  MapPin,
-  Phone,
-  Loader2,
-  History,
-  ArrowLeft,
-  Truck,
-} from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, Headset, Home, Leaf, Settings, ChartNoAxesCombined, ExternalLink, Eye, History, Loader2, LogOut, MapPin, Menu, Package, Phone, RefreshCw, Search, ShoppingBag, Tags, UserRound, Users, Warehouse, X } from "lucide-react";
 
 import {
   ResponsiveContainer,
@@ -55,42 +21,6 @@ import {
 /* =========================================
    CONSTANTS
 ========================================= */
-
-const salesData = [
-  { month: "জানু", sales: 20000 },
-  { month: "ফেব্রু", sales: 35000 },
-  { month: "মার্চ", sales: 35000 },
-  { month: "এপ্রিল", sales: 48000 },
-  { month: "মে", sales: 42000 },
-  { month: "জুন", sales: 55000 },
-  { month: "জুলাই", sales: 52000 },
-  { month: "আগস্ট", sales: 65000 },
-  { month: "সেপ্টে", sales: 63000 },
-  { month: "অক্টো", sales: 76000 },
-  { month: "নভে", sales: 71000 },
-  { month: "ডিসে", sales: 85000 },
-];
-
-const bestProducts = [
-  {
-    name: "খির কাটারি চাল (৫ কেজি)",
-    sold: "৪৮টি বিক্রি",
-    percent: "82%",
-    image: "🍚",
-  },
-  {
-    name: "গাওয়া ঘি (৫০০ গ্রাম)",
-    sold: "৩৬টি বিক্রি",
-    percent: "68%",
-    image: "🫙",
-  },
-  {
-    name: "সরিষার তেল (১ লিটার)",
-    sold: "২৮টি বিক্রি",
-    percent: "55%",
-    image: "🫒",
-  },
-];
 
 const ORDER_STATUSES = [
   "Pending",
@@ -119,21 +49,6 @@ const STATUS_STYLES = {
   Cancelled: "bg-rose-100 text-rose-700",
 };
 
-const menuItems = [
-  { name: "ড্যাশবোর্ড", icon: LayoutDashboard },
-  { name: "অর্ডারসমূহ", icon: ShoppingBag },
-  { name: "পণ্য ব্যবস্থাপনা", icon: Package },
-  { name: "ক্যাটাগরি ব্যবস্থাপনা", icon: Tags },
-  { name: "গ্রাহকসমূহ", icon: Users },
-  { name: "রিভিউসমূহ", icon: Star },
-  { name: "স্টক / মজুদ", icon: Warehouse },
-  { name: "কুপন ও অফার", icon: TicketPercent },
-  { name: "ব্যানার ব্যবস্থাপনা", icon: Image },
-  { name: "বিক্রয় প্রতিবেদন", icon: ChartNoAxesCombined },
-  { name: "ওয়েবসাইট কনটেন্ট", icon: FileText },
-  { name: "সেটিংস", icon: Settings },
-];
-
 /* =========================================
    HELPER FUNCTIONS
 ========================================= */
@@ -160,39 +75,6 @@ const getOrderId = (order) =>
 
 /* =========================================
    STAT CARD
-========================================= */
-
-function StatCard({ title, value, growth, icon: Icon, color }) {
-  return (
-    <div className="rounded-2xl border border-[#eee1c9] bg-[#fffdf8] p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-sm font-semibold text-[#665b47]">
-            {title}
-          </p>
-
-          <h3 className="mt-2 text-2xl font-extrabold text-[#183d2a]">
-            {value}
-          </h3>
-
-          {growth && (
-            <p className="mt-2 flex items-center gap-1 text-xs font-bold text-green-700">
-              <TrendingUp size={14} />
-              {growth} এই মাসে
-            </p>
-          )}
-        </div>
-
-        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${color}`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================
-   STATUS BADGE
 ========================================= */
 
 function StatusBadge({ status }) {
@@ -477,9 +359,10 @@ function OrdersManagement({
   refreshOrders,
   updateOrderStatus,
   updatingId,
+  initialFilter = "All",
 }) {
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState(initialFilter);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -727,786 +610,384 @@ function OrdersManagement({
    MAIN ADMIN DASHBOARD
 ========================================= */
 
-export default function AdminDashboard() {
-  const [activeMenu, setActiveMenu] = useState("ড্যাশবোর্ড");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const [orders, setOrders] = useState([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
-  const [ordersError, setOrdersError] = useState("");
-  const [updatingId, setUpdatingId] = useState(null);
+const NAV = [
+  ["home", "ড্যাশবোর্ড", Home], ["orders", "অর্ডার", ShoppingBag],
+  ["products", "পণ্য", Package], ["categories", "ক্যাটাগরি", Tags],
+  ["customers", "কাস্টমার", Users], ["stock", "স্টক ম্যানেজমেন্ট", Warehouse],
+  ["reports", "রিপোর্ট ও বিশ্লেষণ", ChartNoAxesCombined], ["settings", "সেটিংস", Settings],
+];
+// আলাদা পেজে থাকা টুল
+const TOOLS = [
+  ["/admin/facebook", "ফেসবুক সহকারী", Bell],
+  ["/admin/products", "দ্রুত পণ্য যোগ", Package],
+];
+const card = "rounded-2xl border border-[#e8dcc0] bg-[#fffdf8] p-5";
+const field = "rounded-lg border border-[#dccda8] bg-white px-3 py-2 text-sm";
+const button = "rounded-lg bg-[#103d29] px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
+const dayKey = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [logoutLoading, setLogoutLoading] = useState(false);
+async function api(path, options = {}) {
+  await auth.authStateReady();
+  if (!auth.currentUser) throw new Error("আবার লগইন করুন।");
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(`${API_URL}/api/admin/${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new Error(data.error || "ডেটা আনা যায়নি।");
+  return data;
+}
 
-  /* =========================================
-     WAIT FOR FIREBASE AUTH SESSION
-  ========================================= */
+function SalesChart({ data }) {
+  if (!data.length) return <p className="py-12 text-center text-sm">এই সময়ে কোনো ডেলিভারি হওয়া বিক্রি নেই।</p>;
+  return (
+    <ResponsiveContainer width="100%" height={260}>
+      <AreaChart data={data}>
+        <CartesianGrid stroke="#eee3ca" vertical={false} />
+        <XAxis dataKey="day" fontSize={11} />
+        <YAxis fontSize={11} width={48} />
+        <Tooltip formatter={(v) => [formatPrice(v), "বিক্রি"]} />
+        <Area type="monotone" dot={data.length < 45} dataKey="sales" stroke="#103d29" strokeWidth={2.5} fill="#d9ad4d" fillOpacity={0.25} />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
 
-  const getAdminToken = async () => {
-    let currentUser = auth.currentUser;
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const panel = "rounded-2xl border border-[#eee1c9] bg-[#fffdf8] shadow-sm";
 
-    // Firebase Auth-এর আগের Login Session restore হওয়া পর্যন্ত অপেক্ষা
-    if (!currentUser) {
-      currentUser = await new Promise((resolve, reject) => {
-        let unsubscribe = () => {};
+function Overview({ orders, stock, openOrders, go }) {
+  const [from, setFrom] = useState(dayKey(Date.now()).slice(0, 8) + "01");
+  const [to, setTo] = useState(dayKey(Date.now()));
+  const inRange = (o, a, b) => { const d = dayKey(o.createdAt); return d >= a && d <= b; };
+  const start = Date.parse(from), end = Date.parse(to);
+  const length = Math.max(0, Math.round((end - start) / 864e5)) + 1;
+  const prevFrom = dayKey(start - length * 864e5), prevTo = dayKey(start - 864e5);
 
-        unsubscribe = onAuthStateChanged(
-          auth,
-          (user) => {
-            unsubscribe();
-
-            if (user) {
-              resolve(user);
-            } else {
-              reject(
-                new Error(
-                  "Admin login পাওয়া যায়নি। আবার লগইন করুন।"
-                )
-              );
-            }
-          },
-          (error) => {
-            unsubscribe();
-            reject(error);
-          }
-        );
-      });
-    }
-
-    return await currentUser.getIdToken();
+  // কাস্টমার প্রথম কবে অর্ডার করেছে (ফোন নম্বর ধরে)
+  const first = {};
+  orders.forEach((o) => {
+    const d = dayKey(o.createdAt);
+    if (o.phone && (!first[o.phone] || d < first[o.phone])) first[o.phone] = d;
+  });
+  const stats = (a, b) => {
+    const list = orders.filter((o) => inRange(o, a, b));
+    return {
+      sales: list.filter((o) => o.status === "Delivered").reduce((t, o) => t + Number(o.totalPrice || 0), 0),
+      orders: list.length,
+      customers: Object.values(first).filter((d) => d >= a && d <= b).length,
+    };
   };
+  const now = stats(from, to), before = stats(prevFrom, prevTo);
+  const growth = (k) => before[k] ? ((now[k] - before[k]) / before[k]) * 100 : null;
 
-  /* =========================================
-     LOAD ORDERS FROM MONGODB
-  ========================================= */
+  const chart = Number.isFinite(length) ? [...Array(Math.min(length, 366))].map((_, i) => {
+    const d = dayKey(start + i * 864e5);
+    return { day: bn(Number(d.slice(8))), sales: orders
+      .filter((o) => o.status === "Delivered" && dayKey(o.createdAt) === d)
+      .reduce((t, o) => t + Number(o.totalPrice || 0), 0) };
+  }) : [];
 
-  const fetchOrders = async () => {
-    setOrdersLoading(true);
-    setOrdersError("");
-
-    try {
-      const token = await getAdminToken();
-
-      const response = await fetch(
-        `${API_URL}/api/admin/orders`,
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.error || "অর্ডার লোড করা যায়নি।"
-        );
-      }
-
-      setOrders(data.orders || []);
-
-    } catch (error) {
-      console.error("Fetch orders error:", error);
-
-      setOrdersError(
-        error.message || "অর্ডার লোড করতে সমস্যা হয়েছে।"
-      );
-
-    } finally {
-      setOrdersLoading(false);
-    }
-  };
-
-  /* =========================================
-     UPDATE ORDER STATUS
-  ========================================= */
-
-  const updateOrderStatus = async (
-    orderId,
-    status,
-    note = ""
-  ) => {
-    setUpdatingId(orderId);
-    setOrdersError("");
-
-    try {
-      const token = await getAdminToken();
-
-      const response = await fetch(
-        `${API_URL}/api/admin/orders/${orderId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            status,
-            note,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.error || "Status পরিবর্তন করা যায়নি।"
-        );
-      }
-
-      setOrders((previousOrders) =>
-        previousOrders.map((order) =>
-          order._id === orderId
-            ? data.order
-            : order
-        )
-      );
-
-      return true;
-
-    } catch (error) {
-      console.error("Update status error:", error);
-
-      setOrdersError(
-        error.message || "Status পরিবর্তনে সমস্যা হয়েছে।"
-      );
-
-      return false;
-
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
-  /* =========================================
-     LOAD ORDERS WHEN OPENING ORDER PAGE
-  ========================================= */
-
-  useEffect(() => {
-    if (activeMenu === "অর্ডারসমূহ") {
-      fetchOrders();
-    }
-  }, [activeMenu]);
-
-  /* =========================================
-     MENU HANDLER
-  ========================================= */
-
-  const handleMenuClick = (menu) => {
-    setActiveMenu(menu);
-    setSidebarOpen(false);
-  };
-
-  /* =========================================
-     LOGOUT
-  ========================================= */
-
-  const handleLogout = async () => {
-    try {
-      setLogoutLoading(true);
-
-      await signOut(auth);
-
-      // Firebase session sign out হওয়ার পর Login Page-এ যাবে
-      window.location.replace("/admin");
-
-    } catch (error) {
-      console.error("Logout error:", error);
-      alert("Logout করা যায়নি। আবার চেষ্টা করুন।");
-
-    } finally {
-      setLogoutLoading(false);
-    }
-  };
-
-  const isProductPage =
-    activeMenu === "পণ্য ব্যবস্থাপনা";
-
-  const isOrdersPage =
-    activeMenu === "অর্ডারসমূহ";
-
-  const isCategoryPage =
-    activeMenu === "ক্যাটাগরি ব্যবস্থাপনা";
-
-  /* =========================================
-     DASHBOARD UI
-  ========================================= */
+  const cards = [
+    ["মোট বিক্রি", formatPrice(now.sales), growth("sales"), Warehouse, () => go("reports")],
+    ["মোট অর্ডার", bn(now.orders), growth("orders"), ShoppingBag, () => openOrders("All")],
+    ["মোট পণ্য", bn(stock.products.length), null, Package, () => go("products")],
+    ["নতুন কাস্টমার", bn(now.customers), growth("customers"), Users, () => go("customers")],
+  ];
+  const actions = [
+    ["নতুন অর্ডার", "অপেক্ষমাণ অর্ডার দেখুন", ShoppingBag, () => openOrders("Pending")],
+    ["পণ্য যোগ করুন", "নতুন পণ্য যুক্ত করুন", Package, () => go("products")],
+    ["কাস্টমার দেখুন", "গ্রাহক তালিকা", Users, () => go("customers")],
+    ["বিক্রয় রিপোর্ট", "বিস্তারিত বিশ্লেষণ", ChartNoAxesCombined, () => go("reports")],
+  ];
+  const name = auth.currentUser?.displayName || "Admin";
 
   return (
-    <div className="min-h-screen bg-[#fff8eb] text-[#26352b]">
+    <div className="space-y-5">
+      <section className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-extrabold">স্বাগতম, {name} 👋</h2>
+          <p className="mt-1 text-sm text-[#8a6a24]">Pure Enza-এর অ্যাডমিন ড্যাশবোর্ডে আপনাকে স্বাগতম।</p>
+        </div>
+        <div className={`${panel} flex flex-wrap items-center gap-2 p-3`}>
+          <CalendarDays size={18} />
+          <input type="date" aria-label="শুরুর তারিখ" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className="bg-transparent text-sm" />
+          <span>–</span>
+          <input type="date" aria-label="শেষ তারিখ" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} className="bg-transparent text-sm" />
+        </div>
+      </section>
 
-      {/* Mobile Overlay */}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map(([label, value, change, Icon, open], i) => (
+          <button key={label} onClick={open} className={`${i === 0 ? "rounded-2xl bg-gradient-to-br from-[#16522f] to-[#07291a] text-white shadow-lg" : panel} flex gap-4 p-5 text-left`}>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#f8e7bd] text-[#9a6d12]"><Icon /></span>
+            <span>
+              <span className="block text-sm font-bold">{label}</span>
+              <b className="block text-2xl">{value}</b>
+              {change !== null && (
+                <span className={`mt-2 inline-block rounded-full px-3 py-0.5 text-xs font-bold ${change < 0 ? "bg-rose-100 text-rose-700" : "bg-green-100 text-green-800"}`}>
+                  {change < 0 ? "↓ " : "↑ +"}{bn(change.toFixed(1))}%
+                </span>
+              )}
+            </span>
+          </button>
+        ))}
+      </section>
 
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <div className="flex min-h-screen">
-
-        {/* SIDEBAR */}
-
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col bg-[#103d29] text-white transition-transform duration-300 lg:static lg:translate-x-0 ${
-            sidebarOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }`}
-        >
-
-          {/* Brand */}
-
-          <div className="relative flex items-center justify-between border-b border-white/10 px-6 py-6">
-            <div className="w-full text-center">
-              <div className="mb-1 flex justify-center text-[#e6bd60]">
-                <Leaf size={34} />
-              </div>
-
-              <h2 className="text-2xl font-black tracking-wider">
-                PURE ENZA
-              </h2>
-
-              <span className="mt-4 inline-block rounded-md bg-[#d9ad4d] px-6 py-1 text-sm font-bold text-[#173a27]">
-                প্রশাসনিক প্যানেল
-              </span>
-            </div>
-
-            <button
-              className="absolute right-4 top-4 lg:hidden"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <X size={22} />
-            </button>
-          </div>
-
-          {/* Navigation */}
-
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeMenu === item.name;
-
+      <div className="grid gap-5 xl:grid-cols-3">
+        <section className={`${panel} p-5 xl:col-span-2`}>
+          <h3 className="text-lg font-extrabold">বিক্রয়ের সারাংশ</h3>
+          <p className="mb-4 text-xs text-[#887b65]">ডেলিভারি হওয়া অর্ডারের বিক্রি</p>
+          <SalesChart data={chart} />
+        </section>
+        <section className={`${panel} flex flex-col p-5`}>
+          <h3 className="text-lg font-extrabold">স্টক সতর্কতা</h3>
+          <p className="mb-3 text-xs text-[#887b65]">কম স্টকে থাকা পণ্য</p>
+          <div className="flex-1 space-y-2">
+            {stock.lowStock.slice(0, 3).map((p) => {
+              const image = p.image || p.imageUrl || p.images?.[0];
               return (
-                <button
-                  key={item.name}
-                  onClick={() => handleMenuClick(item.name)}
-                  className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
-                    active
-                      ? "bg-gradient-to-r from-[#f3d27c] to-[#d9a93e] text-[#173b29] shadow-md"
-                      : "text-white/90 hover:bg-white/10"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon size={19} />
-                    {item.name}
-                  </span>
-
-                  {item.name === "অর্ডারসমূহ" && orders.length > 0 && (
-                    <span className="rounded-full bg-[#e7b94e] px-2 py-0.5 text-xs text-[#173b29]">
-                      {orders.length.toLocaleString("bn-BD")}
-                    </span>
-                  )}
+                <button key={p._id} onClick={() => go("stock")} className="flex w-full items-center gap-3 rounded-xl bg-[#fbf3e2] p-2 text-left text-sm">
+                  {typeof image === "string"
+                    ? <img src={image} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                    : <Package className="m-2 text-[#9a6d12]" />}
+                  <b className="flex-1">{p.name}</b>
+                  <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700">স্টক: {bn(p.stock)} বাকি</span>
                 </button>
               );
             })}
-          </nav>
-
-          {/* Admin Profile */}
-                    <div className="border-t border-white/10 p-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f1d48c] text-[#17432c]">
-                <UserRound size={22} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold">প্রশাসক</p>
-                <p className="text-xs text-[#d9bd79]">
-                  সুপার অ্যাডমিন
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={logoutLoading}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {logoutLoading ? (
-                <Loader2 size={19} className="animate-spin" />
-              ) : (
-                <LogOut size={19} />
-              )}
-
-              {logoutLoading ? "Logout হচ্ছে..." : "Logout"}
-            </button>
+            {!stock.lowStock.length && <p className="text-sm">কোনো পণ্যের স্টক কম নেই।</p>}
           </div>
-        </aside>
-
-        {/* MAIN AREA */}
-
-        <main className="min-w-0 flex-1">
-
-          {/* Topbar */}
-
-          <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#eee2cd] bg-[#fffdf8]/95 px-4 backdrop-blur-md sm:px-7">
-            <div className="flex items-center gap-3">
-              <button
-                className="rounded-lg p-2 hover:bg-[#f4ead8] lg:hidden"
-                onClick={() => setSidebarOpen(true)}
-              >
-                <Menu size={23} />
-              </button>
-
-              <div>
-                <h1 className="text-lg font-extrabold text-[#173e2b] sm:text-xl">
-                  পিউর এনজা
-                </h1>
-
-                <p className="hidden text-xs text-[#8b806c] sm:block">
-                  প্রশাসনিক ব্যবস্থাপনা ব্যবস্থা
-                </p>
-              </div>
-            </div>
-
-            <div className="hidden w-full max-w-xs items-center gap-2 rounded-full border border-[#ead9b9] bg-white px-4 py-2 md:flex">
-              <Search size={17} className="text-[#9a8b70]" />
-
-              <input
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-transparent text-sm outline-none"
-                placeholder="পণ্য, অর্ডার বা গ্রাহক খুঁজুন..."
-              />
-            </div>
-
-            <div className="flex items-center gap-3 sm:gap-5">
-              <button className="relative rounded-full p-2 hover:bg-[#f4ead8]">
-                <Bell size={21} />
-              </button>
-
-              <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#17442d] text-[#f4d47e]">
-                  <UserRound size={20} />
-                </div>
-
-                <span className="hidden text-sm font-bold sm:block">
-                  প্রশাসক
-                </span>
-
-                <ChevronDown size={15} />
-              </div>
-            </div>
-          </header>
-
-          {/* PAGE CONTENT */}
-
-          {isProductPage ? (
-
-            <ProductManagement />
-
-          ) : isCategoryPage ? (
-
-            <CategoryManagement />
-
-          ) : activeMenu === "গ্রাহকসমূহ" ? (
-
-            <CustomerManagement />
-
-          ) : isOrdersPage ? (
-
-            <OrdersManagement
-              orders={orders}
-              loading={ordersLoading}
-              error={ordersError}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              refreshOrders={fetchOrders}
-              updateOrderStatus={updateOrderStatus}
-              updatingId={updatingId}
-            />
-
-          ) : activeMenu === "ড্যাশবোর্ড" ? (
-
-            /* DASHBOARD PAGE */
-
-            <div className="space-y-6 p-4 pb-24 sm:p-6 lg:p-8">
-
-              {/* Welcome */}
-
-              <section className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-extrabold text-[#183d2a]">
-                    সুপ্রভাত, প্রশাসক 👋
-                  </h2>
-
-                  <p className="mt-1 text-sm text-[#887b65]">
-                    আজ আপনার ব্যবসার সার্বিক অবস্থা এক নজরে দেখুন।
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-xl border border-[#ead8b6] bg-white px-4 py-2.5 text-sm font-semibold shadow-sm">
-                  <CalendarDays size={17} className="text-[#17442d]" />
-                  ডিসেম্বর ২০২৬
-                </div>
-              </section>
-
-              {/* Stats */}
-
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                  title="মোট বিক্রয়"
-                  value="৳ ৮৫,৪৫০"
-                  growth="+১২.৫%"
-                  icon={ShoppingCart}
-                  color="bg-[#e4f0df] text-[#27733c]"
-                />
-
-                <StatCard
-                  title="মোট অর্ডার"
-                  value={orders.length.toLocaleString("bn-BD")}
-                  icon={ShoppingBag}
-                  color="bg-[#fff0d1] text-[#c18a18]"
-                />
-
-                <StatCard
-                  title="মোট গ্রাহক"
-                  value="৯৬"
-                  growth="+৫.৬%"
-                  icon={Users}
-                  color="bg-[#e4f0df] text-[#27733c]"
-                />
-
-                <StatCard
-                  title="মোট পণ্য"
-                  value="৪৫"
-                  icon={Box}
-                  color="bg-[#fff0d1] text-[#c18a18]"
-                />
-              </section>
-
-              {/* Sales Chart and Brand Card */}
-
-              <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.7fr_1fr]">
-                <div className="rounded-2xl border border-[#eee1c9] bg-[#fffdf8] p-4 shadow-sm sm:p-5">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="font-extrabold text-[#24432e]">
-                        মাসিক বিক্রয়ের চিত্র
-                      </h3>
-
-                      <p className="mt-1 text-xs text-[#95866e]">
-                        বছরজুড়ে বিক্রয়ের পরিসংখ্যান
-                      </p>
-                    </div>
-
-                    <span className="rounded-lg border border-[#ead9b9] px-3 py-1.5 text-xs font-semibold">
-                      এই বছর
-                    </span>
-                  </div>
-
-                  <div className="h-[260px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart
-                        data={salesData}
-                        margin={{
-                          top: 10,
-                          right: 10,
-                          left: -15,
-                          bottom: 0,
-                        }}
-                      >
-                        <defs>
-                          <linearGradient
-                            id="salesGradient"
-                            x1="0"
-                            y1="0"
-                            x2="0"
-                            y2="1"
-                          >
-                            <stop
-                              offset="0%"
-                              stopColor="#32834a"
-                              stopOpacity={0.28}
-                            />
-
-                            <stop
-                              offset="100%"
-                              stopColor="#32834a"
-                              stopOpacity={0.02}
-                            />
-                          </linearGradient>
-                        </defs>
-
-                        <CartesianGrid
-                          stroke="#eee7d9"
-                          strokeDasharray="4 4"
-                          vertical={false}
-                        />
-
-                        <XAxis
-                          dataKey="month"
-                          tick={{ fontSize: 11, fill: "#887b65" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-
-                        <YAxis
-                          tick={{ fontSize: 11, fill: "#887b65" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-
-                        <Tooltip
-                          formatter={(value) => [
-                            `৳ ${Number(value).toLocaleString("bn-BD")}`,
-                            "বিক্রয়",
-                          ]}
-                        />
-
-                        <Area
-                          type="monotone"
-                          dataKey="sales"
-                          stroke="#17663b"
-                          strokeWidth={3}
-                          fill="url(#salesGradient)"
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                {/* Brand Card */}
-
-                <div className="flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border border-[#eee1c9] bg-gradient-to-br from-[#fffdf7] to-[#f8ebd1] p-5 shadow-sm">
-                  <div>
-                    <span className="rounded-full bg-[#e6f0df] px-3 py-1 text-xs font-bold text-[#24653a]">
-                      পিউর এনজা ন্যাচারাল ফুডস
-                    </span>
-
-                    <h3 className="mt-4 text-xl font-extrabold text-[#24432e]">
-                      প্রকৃতির বিশুদ্ধতা, আপনার প্রতিদিনের খাবারে
-                    </h3>
-
-                    <p className="mt-2 text-sm leading-6 text-[#81745d]">
-                      বিশুদ্ধ চাল, ঘি, তেল ও প্রাকৃতিক খাবারের বিশ্বস্ত ঠিকানা।
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-end justify-center gap-3 text-6xl">
-                    <span>🌾</span>
-                    <span>🫒</span>
-                    <span>🍯</span>
-                  </div>
-                </div>
-              </section>
-                            {/* Recent Orders and Best Sellers */}
-
-              <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.7fr_1fr]">
-
-                {/* Recent Orders */}
-
-                <div className="overflow-hidden rounded-2xl border border-[#eee1c9] bg-[#fffdf8] shadow-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0e7d7] p-4 sm:p-5">
-                    <h3 className="font-extrabold text-[#24432e]">
-                      সাম্প্রতিক অর্ডারসমূহ
-                    </h3>
-
-                    <button
-                      onClick={() => handleMenuClick("অর্ডারসমূহ")}
-                      className="text-sm font-bold text-[#a97920] hover:underline"
-                    >
-                      সব অর্ডার দেখুন →
-                    </button>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[600px] text-left text-sm">
-                      <thead className="bg-[#f8efde] text-xs text-[#6d604a]">
-                        <tr>
-                          <th className="px-4 py-3">অর্ডার নং</th>
-                          <th className="px-4 py-3">গ্রাহকের নাম</th>
-                          <th className="px-4 py-3">মোট মূল্য</th>
-                          <th className="px-4 py-3">অবস্থা</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {orders.slice(0, 5).map((order) => (
-                          <tr
-                            key={order._id}
-                            className="border-b border-[#f2eadc] last:border-0 hover:bg-[#fffaf0]"
-                          >
-                            <td className="px-4 py-4 font-bold text-[#226039]">
-                              {getOrderId(order)}
-                            </td>
-
-                            <td className="whitespace-nowrap px-4 py-4">
-                              {order.customerName}
-                            </td>
-
-                            <td className="whitespace-nowrap px-4 py-4 font-bold">
-                              {formatPrice(order.totalPrice)}
-                            </td>
-
-                            <td className="whitespace-nowrap px-4 py-4">
-                              <StatusBadge status={order.status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {orders.length === 0 && (
-                    <div className="p-8 text-center text-sm text-[#887b65]">
-                      এখনো কোনো অর্ডার পাওয়া যায়নি।
-
-                      <button
-                        onClick={fetchOrders}
-                        className="ml-2 font-bold text-[#176239] underline"
-                      >
-                        Refresh করুন
-                      </button>
-                    </div>
-                  )}
-                </div>
-
-                {/* Best Selling Products */}
-
-                <div className="rounded-2xl border border-[#eee1c9] bg-[#fffdf8] p-4 shadow-sm sm:p-5">
-                  <div className="mb-5 flex items-center justify-between">
-                    <h3 className="font-extrabold text-[#24432e]">
-                      সর্বাধিক বিক্রিত পণ্য
-                    </h3>
-
-                    <MoreHorizontal
-                      size={20}
-                      className="text-[#887b65]"
-                    />
-                  </div>
-
-                  <div className="space-y-5">
-                    {bestProducts.map((product) => (
-                      <div
-                        key={product.name}
-                        className="flex items-center gap-3"
-                      >
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f8efde] text-3xl">
-                          {product.image}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap justify-between gap-1">
-                            <p className="text-sm font-bold text-[#344332]">
-                              {product.name}
-                            </p>
-
-                            <span className="text-xs text-[#8a7d67]">
-                              {product.sold}
-                            </span>
-                          </div>
-
-                          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#f0e5d0]">
-                            <div
-                              className="h-full rounded-full bg-[#26733d]"
-                              style={{ width: product.percent }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </section>
-
-              <footer className="pb-3 text-center text-xs text-[#998b72]">
-                © ২০২৬ পিউর এনজা। সর্বস্বত্ব সংরক্ষিত।
-              </footer>
-            </div>
-
-          ) : (
-
-            /* Other Menu Placeholder */
-
-            <div className="flex min-h-[65vh] flex-col items-center justify-center p-6 text-center">
-              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#e6f0df] text-[#176239]">
-                <Settings size={36} />
-              </div>
-
-              <h2 className="text-2xl font-extrabold text-[#183d2a]">
-                {activeMenu}
-              </h2>
-
-              <p className="mt-2 max-w-md text-sm text-[#887b65]">
-                এই বিভাগটি এখনো তৈরি করা হয়নি। পরবর্তী ধাপে এই ফিচারটি চালু করা হবে।
-              </p>
-
-              <button
-                onClick={() => handleMenuClick("ড্যাশবোর্ড")}
-                className="mt-6 flex items-center gap-2 rounded-xl bg-[#103d29] px-6 py-3 text-sm font-bold text-white hover:bg-[#18583b]"
-              >
-                <ArrowLeft size={17} />
-                ড্যাশবোর্ডে ফিরে যান
-              </button>
-            </div>
-          )}
-        </main>
+          <button onClick={() => go("stock")} className="mt-3 self-end text-sm font-bold">সব দেখুন →</button>
+        </section>
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION */}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {actions.map(([title, text, Icon, open]) => (
+          <button key={title} onClick={open} className={`${panel} flex items-center gap-3 p-4 text-left hover:bg-[#f8efde]`}>
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#f8e7bd] text-[#9a6d12]"><Icon /></span>
+            <span className="flex-1"><b className="block">{title}</b><span className="text-xs text-[#887b65]">{text}</span></span>
+            <ChevronRight size={18} />
+          </button>
+        ))}
+      </section>
+    </div>
+  );
+}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-[#eadfc9] bg-[#fffdf8] px-2 py-2 shadow-[0_-5px_20px_rgba(0,0,0,0.06)] lg:hidden">
-        {[
-          {
-            name: "ড্যাশবোর্ড",
-            icon: LayoutDashboard,
-            target: "ড্যাশবোর্ড",
-          },
-          {
-            name: "অর্ডার",
-            icon: ShoppingBag,
-            target: "অর্ডারসমূহ",
-          },
-          {
-            name: "পণ্য",
-            icon: Package,
-            target: "পণ্য ব্যবস্থাপনা",
-          },
-          {
-            name: "রিপোর্ট",
-            icon: ChartNoAxesCombined,
-            target: "বিক্রয় প্রতিবেদন",
-          },
-          {
-            name: "আরও",
-            icon: MoreHorizontal,
-            target: "সেটিংস",
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = activeMenu === item.target;
+function Stock({ stock, reload }) {
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
+  const save = async (e, product) => {
+    e.preventDefault();
+    const form = e.target;
+    setBusy(product._id);
+    try {
+      await api(`stock/${product._id}`, { method: "PATCH", body: JSON.stringify({
+        type: form.type.value, quantity: Number(form.quantity.value) }) });
+      form.reset();
+      setMessage(`${product.name}: স্টক আপডেট হয়েছে।`);
+      await reload();
+    } catch (err) { setMessage(err.message); }
+    setBusy("");
+  };
+  return (
+    <section className={card}>
+      {message && <p role="status" className="mb-3 text-sm font-bold">{message}</p>}
+      {!stock.products.length && <p className="text-sm">কোনো পণ্য নেই। আগে "পণ্য" থেকে যোগ করুন।</p>}
+      {stock.products.map((p) => (
+        <form key={p._id} onSubmit={(e) => save(e, p)} className="flex flex-wrap items-center gap-2 border-b border-[#f0e7d0] py-3">
+          <span className="min-w-[180px] flex-1 text-sm">{p.name}<b className="ml-2">মজুদ: {Number(p.stock || 0).toLocaleString("bn-BD")}</b></span>
+          <select name="type" className={field}>
+            <option value="IN">যোগ</option><option value="OUT">বাদ</option><option value="ADJUSTMENT">মোট ঠিক করুন</option>
+          </select>
+          <input name="quantity" type="number" min="0" required placeholder="পরিমাণ" className={`${field} w-28`} />
+          <button disabled={busy === p._id} className={button}>সেভ</button>
+        </form>
+      ))}
+    </section>
+  );
+}
 
-          return (
-            <button
-              key={item.name}
-              onClick={() => handleMenuClick(item.target)}
-              className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${
-                active ? "text-[#176239]" : "text-[#827761]"
-              }`}
-            >
-              <Icon size={20} />
-              {item.name}
+function Reports() {
+  const [from, setFrom] = useState(dayKey(Date.now() - 29 * 864e5));
+  const [to, setTo] = useState(dayKey(Date.now()));
+  const [report, setReport] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    setReport(null); setError("");
+    api(`sales-report?from=${from}&to=${to}`)
+      .then((d) => live && setReport(d.report))
+      .catch((e) => live && setError(e.message));
+    return () => { live = false; };
+  }, [from, to]);
+  const rows = (report?.dailySales || []).map((d) => ({ ...d, day: d.date || d._id }));
+  const exportCsv = () => {
+    const csv = ["date,sales,orders", ...rows.map((r) => `${r.day},${r.sales},${r.orders}`)].join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = `sales-${from}-${to}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  return (
+    <section className={`${card} space-y-4`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <input aria-label="শুরুর তারিখ" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
+        <input aria-label="শেষ তারিখ" type="date" value={to} onChange={(e) => setTo(e.target.value)} className={field} />
+        <button onClick={exportCsv} disabled={!rows.length} className={button}>CSV ডাউনলোড</button>
+      </div>
+      {error && <p className="text-sm text-rose-700">{error}</p>}
+      {!report && !error && <p className="text-sm">লোড হচ্ছে…</p>}
+      {report && <>
+        <div className="grid gap-3 sm:grid-cols-4">
+          {[["মোট বিক্রি", formatPrice(report.totalSales)], ["অর্ডার", Number(report.totalOrders).toLocaleString("bn-BD")],
+            ["গড় অর্ডার", formatPrice(Math.round(report.averageOrderValue))],
+            ["মোট লাভ", report.profitAvailable ? formatPrice(report.grossProfit) : "ক্রয়মূল্য অসম্পূর্ণ"]].map(([k, v]) => (
+            <p key={k} className="rounded-xl bg-[#f6eedb] p-4 text-sm">{k}<b className="mt-1 block text-xl">{v}</b></p>
+          ))}
+        </div>
+        <SalesChart data={rows} />
+      </>}
+    </section>
+  );
+}
+
+export default function AdminDashboard() {
+  const [page, setPage] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const [orders, setOrders] = useState([]);
+  const [stock, setStock] = useState({ products: [], lowStock: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [updatingId, setUpdatingId] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
+  const [bell, setBell] = useState(false);
+
+  const load = async () => {
+    setLoading(true); setError("");
+    try {
+      const [o, s] = await Promise.all([api("orders"), api("stock")]);
+      setOrders(o.orders || []);
+      setStock({ products: s.products || [], lowStock: s.lowStock || [] });
+    } catch (e) { setError(e.message); }
+    setLoading(false);
+  };
+
+  // পেজ বদলালে নতুন ডেটা, আর প্রতি ১ মিনিটে নিজে থেকে রিফ্রেশ
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 60000);
+    return () => clearInterval(timer);
+  }, [page]);
+
+  const updateOrderStatus = async (id, status, note = "") => {
+    setUpdatingId(id);
+    try {
+      const data = await api(`orders/${id}/status`, { method: "PATCH", body: JSON.stringify({ status, note }) });
+      setOrders((list) => list.map((o) => (o._id === id ? data.order : o)));
+      return true;
+    } catch (e) { setError(e.message); return false; }
+    finally { setUpdatingId(null); }
+  };
+
+  const pending = orders.filter((o) => o.status === "Pending" || o.status === "Confirmed").length;
+  const go = (id) => { setPage(id); setFilter("All"); setMenuOpen(false); };
+  const matches = query.trim() ? stock.products.filter((p) => (p.name || "").toLowerCase().includes(query.trim().toLowerCase())).slice(0, 6) : [];
+  const alerts = stock.lowStock.length + (pending > 0 ? 1 : 0);
+  const toggleMenu = () => window.innerWidth >= 1024 ? setCollapsed((v) => !v) : setMenuOpen(true);
+  const openOrders = (status) => { setFilter(status); setPage("orders"); };
+  const logout = async () => { await signOut(auth); window.location.replace("/admin"); };
+
+  return (
+    <div className={`min-h-screen bg-[#fff8eb] text-[#1f3527] ${collapsed ? "" : "lg:pl-64"}`}>
+      {menuOpen && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMenuOpen(false)} />}
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto bg-gradient-to-b from-[#123f29] to-[#041c11] p-4 text-white transition-transform ${collapsed ? "" : "lg:translate-x-0"} ${menuOpen ? "" : "-translate-x-full"}`}>
+        <div className="pt-2 text-center">
+          <Leaf size={40} className="mx-auto text-[#e9c56a]" />
+          <h2 className="text-2xl font-black">Pure Enza</h2>
+          <p className="text-sm text-[#e9d193]">Premium Natural Foods</p>
+        </div>
+        <nav className="mt-4 flex-1 space-y-1">
+          {NAV.map(([id, label, Icon]) => (
+            <button key={id} onClick={() => go(id)} className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold ${page === id ? "bg-[#d9ad4d] text-[#103d29]" : "hover:bg-white/10"}`}>
+              <Icon size={19} />{label}
+              {id === "orders" && pending > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs text-[#103d29]">{pending.toLocaleString("bn-BD")}</span>}
             </button>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+        <div className="mb-2 space-y-1 border-t border-white/10 pt-2">
+          {TOOLS.map(([href, label, Icon]) => (
+            <a key={href} href={href} className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold hover:bg-white/10"><Icon size={18} />{label}</a>
+          ))}
+        </div>
+        <a href="tel:+8801711773290" className="mb-2 flex items-center gap-3 rounded-xl border border-[#d9ad4d]/50 p-3 text-sm">
+          <Headset /><span><b className="block">সাপোর্ট প্রয়োজন?</b>+880 1711-773290</span>
+        </a>
+        <a href="/" className="flex items-center gap-3 px-4 py-3 text-sm"><ExternalLink size={18} />ওয়েবসাইট দেখুন</a>
+        <button onClick={logout} className="flex items-center gap-3 px-4 py-3 text-sm"><LogOut size={18} />লগআউট</button>
+      </aside>
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-[#e8dcc0] bg-[#fff8eb] px-4 py-3 sm:px-8">
+        <button aria-label="মেনু" onClick={toggleMenu}><Menu /></button>
+        <div className="relative max-w-xl flex-1">
+          <form onSubmit={(e) => { e.preventDefault(); if (query.trim()) { go("stock"); } }} className="flex overflow-hidden rounded-xl border border-[#ead9b9] bg-white">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="পণ্য খুঁজুন (যেমন: চাল, আটা...)" className="min-w-0 flex-1 px-4 py-2.5 text-sm outline-none" />
+            <button aria-label="খুঁজুন" className="bg-[#b8871f] px-4 text-white"><Search size={18} /></button>
+          </form>
+          {query.trim() && (
+            <div className="absolute inset-x-0 top-full mt-1 rounded-xl border border-[#ead9b9] bg-white p-2 shadow-lg">
+              {matches.map((p) => (
+                <button key={p._id} onClick={() => { go("stock"); setQuery(""); }} className="flex w-full justify-between p-2 text-left text-sm hover:bg-[#f8efde]">
+                  <span>{p.name}</span><span>মজুদ: {bn(p.stock)}</span>
+                </button>
+              ))}
+              {!matches.length && <p className="p-2 text-sm">কোনো পণ্য পাওয়া যায়নি।</p>}
+            </div>
+          )}
+        </div>
+        <div className="relative ml-auto">
+          <button aria-label="নোটিফিকেশন" onClick={() => setBell((v) => !v)} className="relative rounded-full bg-white p-2.5 shadow-sm">
+            <Bell size={20} />
+            {alerts > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-[10px] text-white">{bn(alerts)}</span>}
+          </button>
+          {bell && (
+            <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[#ead9b9] bg-white p-2 text-sm shadow-lg">
+              {pending > 0 && <button onClick={() => { setBell(false); openOrders("All"); }} className="block w-full p-2 text-left">{bn(pending)}টি অর্ডার প্রক্রিয়ার অপেক্ষায়</button>}
+              {stock.lowStock.slice(0, 5).map((p) => <button key={p._id} onClick={() => { setBell(false); go("stock"); }} className="block w-full p-2 text-left">{p.name}: স্টক কম ({bn(p.stock)})</button>)}
+              {!alerts && <p className="p-2">নতুন কোনো নোটিফিকেশন নেই।</p>}
+            </div>
+          )}
+        </div>
+        <button aria-label="রিফ্রেশ" onClick={load} disabled={loading} className="rounded-full bg-white p-2.5 shadow-sm"><RefreshCw size={20} className={loading ? "animate-spin" : ""} /></button>
+        <button onClick={() => go("settings")} className="flex items-center gap-2 rounded-full bg-white p-1.5 shadow-sm sm:pr-4">
+          <UserRound className="rounded-full bg-[#f8e7bd] p-1" size={34} />
+          <span className="hidden text-left text-sm sm:block"><b className="block">{auth.currentUser?.displayName || "Admin"}</b>Admin</span>
+        </button>
+      </header>
+      <main className="p-4 sm:p-8">
+        {error && <p role="alert" className="mb-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-800">{error}</p>}
+        {page === "home" && <Overview orders={orders} stock={stock} openOrders={openOrders} go={go} />}
+        {page === "orders" && <OrdersManagement key={filter} initialFilter={filter} orders={orders} loading={loading} error=""
+          searchTerm={searchTerm} setSearchTerm={setSearchTerm} refreshOrders={load}
+          updateOrderStatus={updateOrderStatus} updatingId={updatingId} />}
+        {page === "products" && <ProductManagement />}
+        {page === "categories" && <CategoryManagement />}
+        {page === "customers" && <CustomerManagement />}
+        {page === "stock" && <Stock stock={stock} reload={load} />}
+        {page === "reports" && <Reports />}
+        {page === "settings" && (
+          <section className={`${card} space-y-3`}>
+            <p className="text-sm">লগইন ইমেইল: <b>{auth.currentUser?.email || "নেই"}</b></p>
+            <button onClick={logout} className={button}>লগআউট</button>
+          </section>
+        )}
+      </main>
     </div>
   );
 }
